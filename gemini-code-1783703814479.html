@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Zenith OS | All-in-One</title>
+    
+    <link id="manifest-link" rel="manifest" href="">
+    <meta name="theme-color" content="#09090b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #09090b;
+            --surface: #18181b;
+            --surface-hover: #27272a;
+            --primary: #f8fafc;
+            --primary-accent: #3b82f6;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.1);
+            --success: #10b981;
+            --danger: #ef4444;
+            --radius: 20px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        /* Using 100dvh prevents mobile browsers from cutting off the bottom */
+        body { 
+            background: var(--bg); color: var(--text); display: flex; height: 100dvh; overflow: hidden; 
+            overscroll-behavior-y: contain; user-select: none;
+        }
+
+        /* Desktop Nav */
+        nav {
+            width: 90px; background: rgba(24, 24, 27, 0.75); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; align-items: center; padding: 2rem 0; gap: 1rem;
+            z-index: 1000;
+        }
+        .nav-item {
+            color: var(--text-muted); cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex; flex-direction: column; align-items: center; font-size: 0.75rem; gap: 4px;
+            padding: 10px; border-radius: 16px; width: 70px;
+        }
+        .nav-item i { font-size: 26px; transition: 0.3s; }
+        .nav-item:active { transform: scale(0.9); }
+        .nav-item.active { color: var(--text); background: rgba(255,255,255,0.05); }
+        .nav-item.active i { color: var(--primary-accent); transform: translateY(-2px); }
+
+        /* Layout */
+        main { flex: 1; padding: 3rem; overflow-y: auto; background: var(--bg); scroll-behavior: smooth; }
+        .section { display: none; max-width: 800px; margin: 0 auto; animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        .section.active { display: block; }
+        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        header { margin-bottom: 2rem; }
+        header h1 { font-size: 2.2rem; font-weight: 700; letter-spacing: -1px; color: var(--text); }
+        header p { color: var(--text-muted); font-size: 0.95rem; margin-top: 0.25rem; }
+
+        /* Floating Input Bar */
+        .input-bar { 
+            display: flex; gap: 0.75rem; margin-bottom: 2.5rem; flex-wrap: wrap; 
+            background: rgba(255,255,255,0.03); padding: 0.75rem; border-radius: 24px; border: 1px solid var(--border);
+        }
+        
+        input[type="text"], input[type="number"], select, textarea {
+            background: var(--surface); border: none; color: var(--text);
+            padding: 1rem 1.25rem; border-radius: 16px; font-size: 0.95rem; outline: none; transition: 0.2s;
+            user-select: auto;
+        }
+        input:focus, select:focus, textarea:focus { background: var(--surface-hover); box-shadow: 0 0 0 2px var(--primary-accent); }
+        input[type="text"] { flex: 1; min-width: 200px; }
+        
+        /* 100% CUSTOM DATE/TIME PICKERS (Bulletproof Styling) */
+        .custom-picker {
+            position: relative; display: flex; align-items: center; gap: 8px;
+            background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+            padding: 1rem 1.25rem; border-radius: 16px; color: var(--text-muted);
+            font-size: 0.95rem; font-weight: 500; transition: all 0.2s ease;
+            flex: 1; min-width: 140px; overflow: hidden;
+        }
+        .custom-picker:hover, .custom-picker:focus-within {
+            background: rgba(59, 130, 246, 0.1); border-color: var(--primary-accent); color: var(--primary-accent);
+        }
+        .custom-picker i { font-size: 20px; }
+        /* The actual input is totally invisible but covers the whole button to capture taps */
+        .custom-picker input {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0; cursor: pointer; appearance: none; -webkit-appearance: none;
+        }
+
+        /* App Buttons */
+        button.btn {
+            background: var(--text); color: var(--bg); border: none; padding: 1rem 1.5rem;
+            border-radius: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+        }
+        button.btn:active { transform: scale(0.92); box-shadow: 0 2px 6px rgba(255, 255, 255, 0.1); }
+        button.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); box-shadow: none; }
+        button.btn-outline:active { background: rgba(255,255,255,0.05); }
+
+        /* App Lists */
+        .list-item {
+            background: var(--surface); border: 1px solid transparent; border-radius: var(--radius);
+            padding: 1.25rem 1.5rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;
+            transition: transform 0.2s, background 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .list-item:active { transform: scale(0.98); background: var(--surface-hover); }
+        .item-main { display: flex; align-items: center; gap: 1rem; flex: 1; }
+        
+        .item-text { font-size: 1.05rem; font-weight: 500; transition: color 0.3s; }
+        .item-meta { font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem; margin-top: 4px; }
+        
+        .check-btn {
+            width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border);
+            display: flex; align-items: center; justify-content: center; color: transparent;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer;
+        }
+        .completed .check-btn { background: var(--success); border-color: var(--success); color: white; transform: scale(1.1); }
+        .completed .item-text { text-decoration: line-through; color: var(--text-muted); }
+
+        .icon-btn { background: none; border: none; color: var(--text-muted); padding: 8px; border-radius: 50%; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
+        .icon-btn:active { transform: scale(0.8); background: rgba(255,255,255,0.1); }
+        .icon-btn:hover { color: var(--text); }
+
+        /* Progress Bar (Updated with Text layout) */
+        .progress-header { display: flex; justify-content: space-between; align-items: center; margin: 1.5rem 0 0.5rem 0; }
+        .progress-header span { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
+        .progress-header .counter { color: var(--primary-accent); }
+        .progress-container { background: rgba(255,255,255,0.05); height: 8px; border-radius: 10px; overflow: hidden; margin-top: 0; }
+        .progress-fill { background: linear-gradient(90deg, var(--primary-accent), #60a5fa); height: 100%; width: 0%; transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1); border-radius: 10px; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .card { background: var(--surface); padding: 1.5rem; border-radius: var(--radius); border: 1px solid rgba(255,255,255,0.02); }
+
+        /* Toast Notifications */
+        #toast-container {
+            position: fixed; top: env(safe-area-inset-top, 20px); left: 0; right: 0;
+            display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 9999; pointer-events: none;
+            padding-top: 20px;
+        }
+        .toast {
+            background: rgba(39, 39, 42, 0.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            color: white; padding: 12px 24px; border-radius: 30px; font-weight: 500; font-size: 0.95rem;
+            display: flex; align-items: center; gap: 10px; box-shadow: 0 15px 30px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1);
+            animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards, fadeOut 0.4s 2.5s forwards;
+        }
+        .toast i { font-size: 20px; }
+        .toast.success i { color: var(--success); }
+        .toast.danger i { color: var(--danger); }
+        .toast.info i { color: var(--primary-accent); }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-30px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes fadeOut { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-20px) scale(0.9); } }
+
+        /* Pomodoro Timer */
+        .timer-display { font-size: clamp(4rem, 15vw, 7rem); font-weight: 700; text-align: center; margin: 2rem 0; font-variant-numeric: tabular-nums; letter-spacing: -2px; }
+
+        /* FIXED Mobile Adjustments */
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            nav { 
+                width: 100%; height: auto; flex-direction: row; justify-content: space-around; 
+                /* Ensures the nav doesn't cut off at the very bottom of the screen */
+                padding: 10px 10px calc(15px + env(safe-area-inset-bottom)) 10px; 
+                border-top: 1px solid var(--border); border-right: none;
+                position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
+                background: rgba(24, 24, 27, 0.85);
+            }
+            main { 
+                /* Extra padding at the bottom so the last item scrolls ABOVE the nav bar */
+                padding: 1.5rem 1.5rem calc(130px + env(safe-area-inset-bottom)) 1.5rem; 
+                height: 100dvh; 
+            }
+            .nav-item span { display: none; }
+            .nav-item { width: auto; padding: 10px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <nav>
+        <div class="nav-item active" data-target="todo"><i class="material-icons-round">task_alt</i><span>Tasks</span></div>
+        <div class="nav-item" data-target="notes"><i class="material-icons-round">description</i><span>Notes</span></div>
+        <div class="nav-item" data-target="goals"><i class="material-icons-round">flag</i><span>Goals</span></div>
+        <div class="nav-item" data-target="pomodoro"><i class="material-icons-round">timer</i><span>Focus</span></div>
+        <div class="nav-item" data-target="scheduler"><i class="material-icons-round">calendar_month</i><span>Agenda</span></div>
+        <div class="nav-item" data-target="budget"><i class="material-icons-round">account_balance_wallet</i><span>Budget</span></div>
+        <div class="nav-item" data-target="habits"><i class="material-icons-round">all_inclusive</i><span>Habits</span></div>
+    </nav>
+
+    <main>
+        <!-- 1. TODO -->
+        <section id="todo" class="section active">
+            <header>
+                <h1>Todo</h1>
+                <p>Manage your daily action items.</p>
+                <div class="progress-header">
+                    <span>Daily Progress</span>
+                    <span class="counter" id="todoProgressText">0 / 0</span>
+                </div>
+                <div class="progress-container"><div class="progress-fill" id="todoProgress"></div></div>
+            </header>
+            <div class="input-bar">
+                <input type="text" id="todoInput" placeholder="What needs to be done?">
+                
+                <!-- NEW: 100% Custom Date Picker -->
+                <div class="custom-picker">
+                    <i class="material-icons-round">calendar_today</i>
+                    <span id="todoDateLabel">Date</span>
+                    <input type="date" id="todoDate" onchange="document.getElementById('todoDateLabel').innerText = this.value || 'Date'; document.getElementById('todoDateLabel').style.color = 'var(--text)';">
+                </div>
+                
+                <!-- NEW: 100% Custom Time Picker -->
+                <div class="custom-picker">
+                    <i class="material-icons-round">schedule</i>
+                    <span id="todoTimeLabel">Time</span>
+                    <input type="time" id="todoTime" onchange="document.getElementById('todoTimeLabel').innerText = this.value || 'Time'; document.getElementById('todoTimeLabel').style.color = 'var(--text)';">
+                </div>
+
+                <button class="btn" onclick="app.addTodo()"><i class="material-icons-round">add</i></button>
+            </div>
+            <div id="todoList"></div>
+        </section>
+
+        <!-- 2. NOTES -->
+        <section id="notes" class="section">
+            <header><h1>Notes</h1><p>Capture ideas and detailed thoughts.</p></header>
+            <div class="card" style="margin-bottom: 2rem; border-radius: 24px;">
+                <input type="text" id="noteTitle" placeholder="Title" style="width: 100%; margin-bottom: 1rem; font-weight: 600; font-size: 1.1rem; background: rgba(255,255,255,0.03);">
+                <textarea id="noteBody" rows="4" placeholder="Start typing..." style="width: 100%; margin-bottom: 1rem; resize: none; background: rgba(255,255,255,0.03);"></textarea>
+                <button class="btn" style="width: 100%; justify-content: center;" onclick="app.addNote()">Save Note</button>
+            </div>
+            <div class="grid" id="notesGrid"></div>
+        </section>
+
+        <!-- 3. GOALS -->
+        <section id="goals" class="section">
+            <header><h1>Goals</h1><p>Macro objectives and actionable steps.</p></header>
+            <div class="input-bar">
+                <input type="text" id="goalInput" placeholder="Define a major goal...">
+                <button class="btn" onclick="app.addGoal()"><i class="material-icons-round">add</i></button>
+            </div>
+            <div id="goalList"></div>
+        </section>
+
+        <!-- 4. POMODORO -->
+        <section id="pomodoro" class="section">
+            <header><h1>Focus Timer</h1><p>Deep work and recovery sessions.</p></header>
+            <div class="card" style="text-align: center; padding: 3rem 1rem; border-radius: 32px;">
+                <div style="display: flex; justify-content: center; gap: 0.5rem; background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 20px; display: inline-flex;">
+                    <button class="btn btn-outline" style="border:none; padding: 0.5rem 1rem;" id="btnFocus" onclick="app.setPomoMode('focus')">Focus</button>
+                    <button class="btn btn-outline" style="border:none; padding: 0.5rem 1rem;" id="btnShort" onclick="app.setPomoMode('short')">Short</button>
+                    <button class="btn btn-outline" style="border:none; padding: 0.5rem 1rem;" id="btnLong" onclick="app.setPomoMode('long')">Long</button>
+                </div>
+                <div class="timer-display" id="timerDisplay">25:00</div>
+                <div style="display: flex; justify-content: center; gap: 1rem;">
+                    <button class="btn" id="timerStartBtn" onclick="app.toggleTimer()" style="border-radius: 50px; padding: 1rem 2rem;"><i class="material-icons-round">play_arrow</i> Start</button>
+                    <button class="icon-btn" onclick="app.resetTimer()" style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 50%;"><i class="material-icons-round">refresh</i></button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. SCHEDULER -->
+        <section id="scheduler" class="section">
+            <header><h1>Agenda</h1><p>Upcoming events and meetings.</p></header>
+            <div class="input-bar">
+                <input type="text" id="eventTitle" placeholder="Event Title">
+                
+                <div class="custom-picker">
+                    <i class="material-icons-round">calendar_today</i>
+                    <span id="eventDateLabel">Date</span>
+                    <input type="date" id="eventDate" onchange="document.getElementById('eventDateLabel').innerText = this.value || 'Date'; document.getElementById('eventDateLabel').style.color = 'var(--text)';">
+                </div>
+                
+                <div class="custom-picker">
+                    <i class="material-icons-round">schedule</i>
+                    <span id="eventTimeLabel">Time</span>
+                    <input type="time" id="eventTime" onchange="document.getElementById('eventTimeLabel').innerText = this.value || 'Time'; document.getElementById('eventTimeLabel').style.color = 'var(--text)';">
+                </div>
+
+                <button class="btn" onclick="app.addEvent()"><i class="material-icons-round">add</i></button>
+            </div>
+            <div id="eventList"></div>
+        </section>
+
+        <!-- 6. BUDGET -->
+        <section id="budget" class="section">
+            <header>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <div><h1>Budget</h1><p>Monitor your finances.</p></div>
+                    <div style="text-align: right; background: rgba(255,255,255,0.05); padding: 0.5rem 1rem; border-radius: 16px;">
+                        <p style="color: var(--text-muted); font-size: 0.75rem;">Savings Goal ($)</p>
+                        <input type="number" id="savingsGoalInput" onchange="app.updateSavingsGoal(this.value)" style="width: 80px; padding: 0.25rem; border: none; background: transparent; font-weight: 700; color: white;">
+                    </div>
+                </div>
+                <div class="progress-container"><div class="progress-fill" id="budgetProgress" style="background: linear-gradient(90deg, #10b981, #34d399);"></div></div>
+            </header>
+            
+            <div class="grid">
+                <div class="card" style="border-left: 4px solid var(--primary-accent);">
+                    <p style="color: var(--text-muted)">Total Balance</p>
+                    <h2 id="budgBalance" style="font-size: 2.2rem; margin-top: 0.5rem;">$0.00</h2>
+                </div>
+                <div class="card">
+                    <p style="color: var(--text-muted)">Cashflow</p>
+                    <div style="display: flex; justify-content: space-between; margin-top: 1rem; font-size: 1.2rem; font-weight: 700;">
+                        <span style="color: var(--success)" id="budgIncome">+$0.00</span>
+                        <span style="color: var(--danger)" id="budgExpense">-$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-bar">
+                <input type="number" id="budgAmt" placeholder="Amt ($)" style="width: 100px; flex: none;">
+                <select id="budgType" style="flex: none; width: 110px;">
+                    <option value="income">Income</option>
+                    <option value="expense">Expense</option>
+                </select>
+                <input type="text" id="budgDesc" placeholder="Description">
+                <button class="btn" onclick="app.addTransaction()"><i class="material-icons-round">add</i></button>
+            </div>
+            <div id="transactionList"></div>
+        </section>
+
+        <!-- 7. HABITS -->
+        <section id="habits" class="section">
+            <header><h1>Habit Tracker</h1><p>Streaks update daily.</p></header>
+            <div class="input-bar">
+                <input type="text" id="habitInput" placeholder="New habit (e.g., Drink Water)">
+                <button class="btn" onclick="app.addHabit()"><i class="material-icons-round">add</i></button>
+            </div>
+            <div id="habitList"></div>
+        </section>
+    </main>
+
+    <script>
+        // --- Navigation Logic ---
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                hapticFeedback();
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                item.classList.add('active');
+                document.getElementById(item.dataset.target).classList.add('active');
+                window.scrollTo(0, 0); 
+            });
+        });
+
+        // --- Native App Feel Mechanics ---
+        const AUDIO = new Audio('https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3');
+        const TODAY = new Date().toISOString().split('T')[0];
+
+        function hapticFeedback() { if (navigator.vibrate) navigator.vibrate(40); }
+
+        function showToast(message, iconName, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="material-icons-round">${iconName}</i> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        const app = {
+            data: JSON.parse(localStorage.getItem('zenithOS')) || {
+                todos: [], notes: [], goals: [], events: [],
+                budget: { transactions: [], savingsGoal: 1000 }, habits: []
+            },
+            save() { localStorage.setItem('zenithOS', JSON.stringify(this.data)); this.renderAll(); },
+            renderAll() { this.renderTodos(); this.renderNotes(); this.renderGoals(); this.renderEvents(); this.renderBudget(); this.renderHabits(); },
+
+            // --- 1. TODOS (With Edit Fix & Counters) ---
+            addTodo() {
+                const text = document.getElementById('todoInput').value, date = document.getElementById('todoDate').value, time = document.getElementById('todoTime').value;
+                if (!text) return;
+                hapticFeedback();
+                this.data.todos.push({ id: Date.now(), text, date, time, done: false });
+                
+                // Reset inputs and labels
+                document.getElementById('todoInput').value = '';
+                document.getElementById('todoDate').value = '';
+                document.getElementById('todoTime').value = '';
+                document.getElementById('todoDateLabel').innerText = 'Date';
+                document.getElementById('todoDateLabel').style.color = 'var(--text-muted)';
+                document.getElementById('todoTimeLabel').innerText = 'Time';
+                document.getElementById('todoTimeLabel').style.color = 'var(--text-muted)';
+                
+                showToast('Task added', 'check_circle', 'success');
+                this.save();
+            },
+            toggleTodo(id) { 
+                const t = this.data.todos.find(t => t.id === id); 
+                t.done = !t.done; 
+                hapticFeedback();
+                if(t.done) { AUDIO.play(); showToast('Task completed!', 'celebration', 'success'); }
+                this.save(); 
+            },
+            deleteTodo(id) { hapticFeedback(); this.data.todos = this.data.todos.filter(t => t.id !== id); showToast('Task deleted', 'delete', 'danger'); this.save(); },
+            editTodo(id) {
+                hapticFeedback();
+                const t = this.data.todos.find(t => t.id === id);
+                const newText = prompt("Edit Task Description:", t.text);
+                if (newText && newText.trim() !== '') {
+                    t.text = newText.trim();
+                    showToast('Task updated', 'edit', 'info');
+                    this.save();
+                }
+            },
+            renderTodos() {
+                const list = document.getElementById('todoList');
+                let html = ''; let completed = 0;
+                this.data.todos.forEach(t => {
+                    if (t.done) completed++;
+                    html += `
+                    <div class="list-item ${t.done ? 'completed' : ''}">
+                        <div class="item-main" onclick="app.toggleTodo(${t.id})" style="cursor:pointer;">
+                            <div class="check-btn"><i class="material-icons-round" style="font-size:18px;">check</i></div>
+                            <div>
+                                <div class="item-text">${t.text}</div>
+                                ${(t.date || t.time) ? `<div class="item-meta"><i class="material-icons-round" style="font-size:14px">event</i> ${t.date} ${t.time}</div>` : ''}
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 4px;">
+                            <button class="icon-btn" onclick="event.stopPropagation(); app.editTodo(${t.id})"><i class="material-icons-round">edit</i></button>
+                            <button class="icon-btn" onclick="event.stopPropagation(); app.deleteTodo(${t.id})"><i class="material-icons-round">delete_outline</i></button>
+                        </div>
+                    </div>`;
+                });
+                list.innerHTML = html;
+                
+                // Update Progress Header Text & Bar
+                const total = this.data.todos.length;
+                document.getElementById('todoProgressText').innerText = `${completed} / ${total}`;
+                document.getElementById('todoProgress').style.width = total ? `${(completed / total) * 100}%` : '0%';
+            },
+
+            // --- 2. NOTES ---
+            addNote() {
+                const title = document.getElementById('noteTitle').value, content = document.getElementById('noteBody').value;
+                if (!title && !content) return;
+                hapticFeedback();
+                this.data.notes.push({ id: Date.now(), title, content, date: TODAY });
+                document.getElementById('noteTitle').value = ''; document.getElementById('noteBody').value = '';
+                showToast('Note saved', 'description', 'success');
+                this.save();
+            },
+            deleteNote(id) { hapticFeedback(); this.data.notes = this.data.notes.filter(n => n.id !== id); showToast('Note deleted', 'delete', 'danger'); this.save(); },
+            renderNotes() {
+                document.getElementById('notesGrid').innerHTML = this.data.notes.map(n => `
+                    <div class="card" style="position: relative;">
+                        <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem; padding-right: 2rem;">${n.title}</h3>
+                        <p style="color: var(--text-muted); font-size: 0.95rem; white-space: pre-wrap;">${n.content}</p>
+                        <button class="icon-btn" style="position: absolute; top: 1rem; right: 1rem;" onclick="app.deleteNote(${n.id})"><i class="material-icons-round">close</i></button>
+                    </div>`).join('');
+            },
+
+            // --- 3. GOALS ---
+            addGoal() { const text = document.getElementById('goalInput').value; if (!text) return; hapticFeedback(); this.data.goals.push({ id: Date.now(), text, subtasks: [] }); document.getElementById('goalInput').value = ''; showToast('Goal added', 'flag', 'success'); this.save(); },
+            deleteGoal(id) { hapticFeedback(); this.data.goals = this.data.goals.filter(g => g.id !== id); this.save(); },
+            addSubtask(gid) { const text = prompt("Add a step to achieve this goal:"); if(text) { hapticFeedback(); this.data.goals.find(g => g.id === gid).subtasks.push({ text, done: false }); this.save(); } },
+            toggleSubtask(gid, sIdx) { 
+                const g = this.data.goals.find(g => g.id === gid); g.subtasks[sIdx].done = !g.subtasks[sIdx].done; 
+                hapticFeedback(); if(g.subtasks[sIdx].done) { AUDIO.play(); showToast('Step complete!', 'star', 'success'); }
+                this.save(); 
+            },
+            renderGoals() {
+                document.getElementById('goalList').innerHTML = this.data.goals.map(g => {
+                    const subs = g.subtasks.map((s, i) => `
+                        <div class="list-item ${s.done ? 'completed' : ''}" style="margin: 0.5rem 0 0 0; padding: 0.75rem 1rem; background: rgba(255,255,255,0.02); box-shadow: none;">
+                            <div class="item-main" onclick="app.toggleSubtask(${g.id}, ${i})" style="cursor:pointer;">
+                                <div class="check-btn" style="width:24px; height:24px;"><i class="material-icons-round" style="font-size: 14px;">check</i></div>
+                                <span class="item-text" style="font-size: 0.95rem;">${s.text}</span>
+                            </div>
+                        </div>`).join('');
+                    return `
+                    <div class="card" style="margin-bottom: 1rem; padding: 1.25rem;">
+                        <div style="display:flex; justify-content: space-between; align-items: center; padding-bottom: 0.5rem;">
+                            <strong style="font-size: 1.15rem;">${g.text}</strong>
+                            <div>
+                                <button class="icon-btn" onclick="app.addSubtask(${g.id})"><i class="material-icons-round">add</i></button>
+                                <button class="icon-btn" onclick="app.deleteGoal(${g.id})"><i class="material-icons-round">close</i></button>
+                            </div>
+                        </div>
+                        <div>${subs}</div>
+                    </div>`;
+                }).join('');
+            },
+
+            // --- 4. SCHEDULER ---
+            addEvent() {
+                const title = document.getElementById('eventTitle').value, date = document.getElementById('eventDate').value, time = document.getElementById('eventTime').value;
+                if (!title || !date) return showToast('Title and Date required', 'error', 'danger');
+                hapticFeedback();
+                this.data.events.push({ id: Date.now(), title, date, time });
+                this.data.events.sort((a, b) => new Date(`${a.date}T${a.time||'00:00'}`) - new Date(`${b.date}T${b.time||'00:00'}`));
+                
+                document.getElementById('eventTitle').value = '';
+                document.getElementById('eventDate').value = '';
+                document.getElementById('eventTime').value = '';
+                document.getElementById('eventDateLabel').innerText = 'Date';
+                document.getElementById('eventDateLabel').style.color = 'var(--text-muted)';
+                document.getElementById('eventTimeLabel').innerText = 'Time';
+                document.getElementById('eventTimeLabel').style.color = 'var(--text-muted)';
+
+                showToast('Event scheduled', 'event', 'success');
+                this.save();
+            },
+            deleteEvent(id) { hapticFeedback(); this.data.events = this.data.events.filter(e => e.id !== id); this.save(); },
+            renderEvents() {
+                document.getElementById('eventList').innerHTML = this.data.events.map(e => `
+                    <div class="list-item">
+                        <div class="item-main">
+                            <div style="background: rgba(59, 130, 246, 0.15); color: var(--primary-accent); padding: 10px; border-radius: 16px; text-align: center; min-width: 65px;">
+                                <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">${new Date(e.date).toLocaleString('default', {month: 'short'})}</div>
+                                <div style="font-size: 1.3rem; font-weight: 700;">${new Date(e.date).getDate()}</div>
+                            </div>
+                            <div><div class="item-text">${e.title}</div><div class="item-meta"><i class="material-icons-round" style="font-size: 14px;">schedule</i> ${e.time || 'All Day'}</div></div>
+                        </div>
+                        <button class="icon-btn" onclick="app.deleteEvent(${e.id})"><i class="material-icons-round">close</i></button>
+                    </div>`).join('');
+            },
+
+            // --- 5. BUDGET ---
+            updateSavingsGoal(val) { this.data.budget.savingsGoal = Number(val); this.save(); },
+            addTransaction() {
+                const amt = Number(document.getElementById('budgAmt').value), type = document.getElementById('budgType').value, desc = document.getElementById('budgDesc').value;
+                if (!amt || !desc) return;
+                hapticFeedback();
+                this.data.budget.transactions.push({ id: Date.now(), amount: amt, type, desc, date: TODAY });
+                document.getElementById('budgAmt').value = ''; document.getElementById('budgDesc').value = '';
+                showToast(type === 'income' ? 'Income added' : 'Expense recorded', 'account_balance_wallet', 'success');
+                this.save();
+            },
+            deleteTransaction(id) { hapticFeedback(); this.data.budget.transactions = this.data.budget.transactions.filter(t => t.id !== id); this.save(); },
+            renderBudget() {
+                document.getElementById('savingsGoalInput').value = this.data.budget.savingsGoal || '';
+                let inc = 0, exp = 0, html = '';
+                [...this.data.budget.transactions].reverse().forEach(t => {
+                    const isInc = t.type === 'income'; if(isInc) inc += t.amount; else exp += t.amount;
+                    html += `
+                    <div class="list-item" style="padding: 1rem 1.25rem;">
+                        <div class="item-main">
+                            <div style="background: ${isInc ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)'}; color: ${isInc ? 'var(--success)' : 'var(--danger)'}; padding: 10px; border-radius: 12px;">
+                                <i class="material-icons-round">${isInc ? 'arrow_upward' : 'arrow_downward'}</i>
+                            </div>
+                            <div><div class="item-text" style="font-size:1rem;">${t.desc}</div><div class="item-meta">${t.date}</div></div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <strong style="color: ${isInc ? 'var(--success)' : 'var(--danger)'}; font-size: 1.1rem;">${isInc ? '+' : '-'}$${t.amount.toFixed(2)}</strong>
+                            <button class="icon-btn" onclick="app.deleteTransaction(${t.id})"><i class="material-icons-round">close</i></button>
+                        </div>
+                    </div>`;
+                });
+                const bal = inc - exp;
+                document.getElementById('budgBalance').innerText = `$${bal.toFixed(2)}`;
+                document.getElementById('budgIncome').innerText = `+$${inc.toFixed(2)}`;
+                document.getElementById('budgExpense').innerText = `-$${exp.toFixed(2)}`;
+                document.getElementById('transactionList').innerHTML = html;
+                document.getElementById('budgetProgress').style.width = `${Math.min(Math.max((bal / (this.data.budget.savingsGoal || 1)) * 100, 0), 100)}%`;
+            },
+
+            // --- 6. HABITS ---
+            addHabit() { 
+                const name = document.getElementById('habitInput').value; if (!name) return; 
+                hapticFeedback(); this.data.habits.push({ id: Date.now(), name, streak: 0, history: [] }); 
+                document.getElementById('habitInput').value = ''; showToast('Habit tracked', 'all_inclusive', 'success'); this.save(); 
+            },
+            deleteHabit(id) { hapticFeedback(); this.data.habits = this.data.habits.filter(h => h.id !== id); this.save(); },
+            checkHabit(id) {
+                const h = this.data.habits.find(h => h.id === id);
+                if (!h.history.includes(TODAY)) { 
+                    h.history.push(TODAY); h.streak++; hapticFeedback(); AUDIO.play(); 
+                    showToast('Habit done! Streak +1', 'local_fire_department', 'success'); this.save(); 
+                }
+            },
+            renderHabits() {
+                const y = new Date(); y.setDate(y.getDate() - 1); const yStr = y.toISOString().split('T')[0];
+                document.getElementById('habitList').innerHTML = this.data.habits.map(h => {
+                    if (!h.history.includes(TODAY) && !h.history.includes(yStr)) h.streak = 0;
+                    const doneToday = h.history.includes(TODAY);
+                    return `
+                    <div class="list-item" onclick="app.checkHabit(${h.id})" style="cursor:pointer;">
+                        <div class="item-main">
+                            <div class="check-btn" style="${doneToday ? 'background: var(--success); border-color: var(--success); color: white; transform: scale(1.1);' : ''}">
+                                <i class="material-icons-round" style="font-size:18px;">${doneToday ? 'check' : 'add'}</i>
+                            </div>
+                            <span class="item-text" style="${doneToday ? 'text-decoration: line-through; color: var(--text-muted);' : ''}">${h.name}</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <div style="display:flex; align-items: center; color: #f59e0b; font-weight: 700; background: rgba(245, 158, 11, 0.15); padding: 0.4rem 0.8rem; border-radius: 12px; font-size: 0.9rem;">
+                                <i class="material-icons-round" style="font-size: 16px; margin-right: 4px;">local_fire_department</i> ${h.streak}
+                            </div>
+                            <button class="icon-btn" onclick="event.stopPropagation(); app.deleteHabit(${h.id})"><i class="material-icons-round">close</i></button>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+        };
+
+        // --- Pomodoro Logic ---
+        let pomoInterval, pomoTime = 25 * 60, isRunning = false;
+        app.setPomoMode = function(mode) {
+            clearInterval(pomoInterval); isRunning = false; hapticFeedback();
+            document.getElementById('timerStartBtn').innerHTML = '<i class="material-icons-round">play_arrow</i> Start';
+            document.querySelectorAll('#pomodoro .btn-outline').forEach(b => { b.style.background = 'transparent'; b.style.color = 'var(--text)'; });
+            const activeBtn = document.getElementById(mode === 'focus' ? 'btnFocus' : mode === 'short' ? 'btnShort' : 'btnLong');
+            activeBtn.style.background = 'var(--text)'; activeBtn.style.color = 'var(--bg)';
+            pomoTime = mode === 'focus' ? 25*60 : mode === 'short' ? 5*60 : 15*60;
+            this.updateTimerDisplay();
+        };
+        app.updateTimerDisplay = function() {
+            document.getElementById('timerDisplay').innerText = `${Math.floor(pomoTime/60).toString().padStart(2,'0')}:${(pomoTime%60).toString().padStart(2,'0')}`;
+        };
+        app.toggleTimer = function() {
+            hapticFeedback();
+            const btn = document.getElementById('timerStartBtn');
+            if(isRunning) { clearInterval(pomoInterval); btn.innerHTML = '<i class="material-icons-round">play_arrow</i> Resume'; }
+            else {
+                pomoInterval = setInterval(() => {
+                    if(pomoTime > 0) { pomoTime--; this.updateTimerDisplay(); } 
+                    else { clearInterval(pomoInterval); AUDIO.play(); showToast("Timer finished!", "alarm", "success"); if(navigator.vibrate) navigator.vibrate([200, 100, 200]); }
+                }, 1000);
+                btn.innerHTML = '<i class="material-icons-round">pause</i> Pause';
+            }
+            isRunning = !isRunning;
+        };
+        app.resetTimer = function() { hapticFeedback(); app.setPomoMode('focus'); };
+        
+        app.renderAll(); app.setPomoMode('focus');
+
+        // --- True Offline PWA Setup ---
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#18181b"/><path d="M150 150 L362 150 L150 362 L362 362" fill="none" stroke="#3b82f6" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        const manifest = {
+            name: "Zenith OS", short_name: "Zenith", display: "standalone", background_color: "#09090b", theme_color: "#09090b",
+            icons: [{ src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon), sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+        };
+        document.getElementById('manifest-link').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+
+        if ('serviceWorker' in navigator) {
+            const swCode = `
+                const CACHE = 'zenith-mobile-v3';
+                const urls = [location.href.split('#')[0], 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap', 'https://fonts.googleapis.com/icon?family=Material+Icons+Round'];
+                self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(urls))); });
+                self.addEventListener('fetch', e => {
+                    e.respondWith(caches.match(e.request).then(res => res || fetch(e.request).then(fRes => {
+                        return caches.open(CACHE).then(c => { if(e.request.method === 'GET') c.put(e.request, fRes.clone()); return fRes; });
+                    })).catch(() => new Response('Offline')));
+                });
+            `;
+            navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }))).catch(console.error);
+        }
+    </script>
+</body>
+</html>
