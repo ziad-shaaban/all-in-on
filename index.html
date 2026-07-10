@@ -4,188 +4,332 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Zenith OS | All-in-One</title>
-    
     <link id="manifest-link" rel="manifest" href="">
     <meta name="theme-color" content="#09090b">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
-    
     <style>
         :root {
-            --bg: #09090b;
-            --surface: #18181b;
-            --surface-hover: #27272a;
-            --primary: #f8fafc;
-            --primary-accent: #3b82f6;
-            --text: #f1f5f9;
-            --text-muted: #94a3b8;
-            --border: rgba(255, 255, 255, 0.1);
-            --success: #10b981;
-            --danger: #ef4444;
-            --radius: 20px;
+            --bg: #09090b; --surface: #18181b; --surface-hover: #27272a;
+            --primary: #f8fafc; --primary-accent: #3b82f6;
+            --text: #f1f5f9; --text-muted: #94a3b8;
+            --border: rgba(255,255,255,0.1); --success: #10b981; --danger: #ef4444;
+            --radius: 20px; --nav-height: 72px; --safe-bottom: env(safe-area-inset-bottom,0px);
         }
+        * { margin:0; padding:0; box-sizing:border-box; font-family:'Inter',sans-serif; -webkit-tap-highlight-color:transparent; }
+        body { background:var(--bg); color:var(--text); display:flex; height:100dvh; overflow:hidden; overscroll-behavior-y:contain; user-select:none; }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-        
-        /* Using 100dvh prevents mobile browsers from cutting off the bottom */
-        body { 
-            background: var(--bg); color: var(--text); display: flex; height: 100dvh; overflow: hidden; 
-            overscroll-behavior-y: contain; user-select: none;
-        }
+        /* ── Nav ── */
+        nav { width:90px; background:rgba(24,24,27,0.75); backdrop-filter:blur(15px); -webkit-backdrop-filter:blur(15px); border-right:1px solid var(--border); display:flex; flex-direction:column; align-items:center; padding:2rem 0; gap:0.75rem; z-index:100; flex-shrink:0; }
+        .nav-item { color:var(--text-muted); cursor:pointer; transition:all 0.3s cubic-bezier(0.4,0,0.2,1); display:flex; flex-direction:column; align-items:center; font-size:0.7rem; gap:4px; padding:10px; border-radius:16px; width:70px; text-align:center; }
+        .nav-item i { font-size:24px; transition:0.3s; }
+        .nav-item:active { transform:scale(0.88); }
+        .nav-item.active { color:var(--text); background:rgba(255,255,255,0.07); }
+        .nav-item.active i { color:var(--primary-accent); transform:translateY(-2px); }
 
-        /* Desktop Nav */
-        nav {
-            width: 90px; background: rgba(24, 24, 27, 0.75); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
-            border-right: 1px solid var(--border);
-            display: flex; flex-direction: column; align-items: center; padding: 2rem 0; gap: 1rem;
-            z-index: 1000;
-        }
-        .nav-item {
-            color: var(--text-muted); cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex; flex-direction: column; align-items: center; font-size: 0.75rem; gap: 4px;
-            padding: 10px; border-radius: 16px; width: 70px;
-        }
-        .nav-item i { font-size: 26px; transition: 0.3s; }
-        .nav-item:active { transform: scale(0.9); }
-        .nav-item.active { color: var(--text); background: rgba(255,255,255,0.05); }
-        .nav-item.active i { color: var(--primary-accent); transform: translateY(-2px); }
+        /* ── Main ── */
+        main { flex:1; padding:2.5rem; overflow-y:auto; background:var(--bg); scroll-behavior:smooth; min-width:0; }
+        .section { display:none; max-width:820px; margin:0 auto; animation:fadeSlideUp 0.3s cubic-bezier(0.16,1,0.3,1); }
+        .section.active { display:block; }
+        @keyframes fadeSlideUp { from { opacity:0; transform:translateY(18px) scale(0.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+        header { margin-bottom:1.75rem; }
+        header h1 { font-size:clamp(1.6rem,5vw,2.2rem); font-weight:700; letter-spacing:-1px; }
+        header p { color:var(--text-muted); font-size:0.9rem; margin-top:0.2rem; }
 
-        /* Layout */
-        main { flex: 1; padding: 3rem; overflow-y: auto; background: var(--bg); scroll-behavior: smooth; }
-        .section { display: none; max-width: 800px; margin: 0 auto; animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
-        .section.active { display: block; }
-        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        /* ── Inputs ── */
+        .input-bar { display:flex; gap:0.6rem; margin-bottom:1.5rem; flex-wrap:wrap; background:rgba(255,255,255,0.03); padding:0.65rem; border-radius:22px; border:1px solid var(--border); }
+        input[type="text"], input[type="number"], select, textarea { background:var(--surface); border:none; color:var(--text); padding:0.875rem 1.1rem; border-radius:14px; font-size:0.95rem; outline:none; transition:0.2s; user-select:auto; }
+        input:focus, select:focus, textarea:focus { background:var(--surface-hover); box-shadow:0 0 0 2px var(--primary-accent); }
+        input[type="text"] { flex:1; min-width:0; }
 
-        header { margin-bottom: 2rem; }
-        header h1 { font-size: 2.2rem; font-weight: 700; letter-spacing: -1px; color: var(--text); }
-        header p { color: var(--text-muted); font-size: 0.95rem; margin-top: 0.25rem; }
+        /* ── Picker Buttons ── */
+        .custom-picker-btn { display:flex; align-items:center; gap:8px; background:rgba(255,255,255,0.05); border:1px solid var(--border); padding:0.875rem 1.1rem; border-radius:14px; color:var(--text-muted); font-size:0.9rem; font-weight:500; transition:all 0.2s; cursor:pointer; white-space:nowrap; flex-shrink:0; }
+        .custom-picker-btn:active { transform:scale(0.93); background:rgba(59,130,246,0.12); border-color:var(--primary-accent); }
+        .custom-picker-btn.has-value { color:var(--text); background:rgba(59,130,246,0.08); border-color:rgba(59,130,246,0.4); }
+        .custom-picker-btn i { font-size:18px; }
 
-        /* Floating Input Bar */
-        .input-bar { 
-            display: flex; gap: 0.75rem; margin-bottom: 2.5rem; flex-wrap: wrap; 
-            background: rgba(255,255,255,0.03); padding: 0.75rem; border-radius: 24px; border: 1px solid var(--border);
-        }
-        
-        input[type="text"], input[type="number"], select, textarea {
-            background: var(--surface); border: none; color: var(--text);
-            padding: 1rem 1.25rem; border-radius: 16px; font-size: 0.95rem; outline: none; transition: 0.2s;
-            user-select: auto;
-        }
-        input:focus, select:focus, textarea:focus { background: var(--surface-hover); box-shadow: 0 0 0 2px var(--primary-accent); }
-        input[type="text"] { flex: 1; min-width: 200px; }
-        
-        /* 100% CUSTOM DATE/TIME PICKERS (Bulletproof Styling) */
-        .custom-picker {
-            position: relative; display: flex; align-items: center; gap: 8px;
-            background: rgba(255,255,255,0.05); border: 1px solid var(--border);
-            padding: 1rem 1.25rem; border-radius: 16px; color: var(--text-muted);
-            font-size: 0.95rem; font-weight: 500; transition: all 0.2s ease;
-            flex: 1; min-width: 140px; overflow: hidden;
-        }
-        .custom-picker:hover, .custom-picker:focus-within {
-            background: rgba(59, 130, 246, 0.1); border-color: var(--primary-accent); color: var(--primary-accent);
-        }
-        .custom-picker i { font-size: 20px; }
-        /* The actual input is totally invisible but covers the whole button to capture taps */
-        .custom-picker input {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            opacity: 0; cursor: pointer; appearance: none; -webkit-appearance: none;
-        }
+        /* ── Buttons ── */
+        button.btn { background:var(--text); color:var(--bg); border:none; padding:0.875rem 1.4rem; border-radius:14px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:0.4rem; transition:all 0.2s cubic-bezier(0.4,0,0.2,1); box-shadow:0 4px 12px rgba(255,255,255,0.1); font-size:0.9rem; flex-shrink:0; }
+        button.btn:active { transform:scale(0.91); }
+        button.btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); box-shadow:none; }
+        button.btn-outline:active { background:rgba(255,255,255,0.05); }
+        button.btn-accent { background:var(--primary-accent); color:white; box-shadow:0 4px 12px rgba(59,130,246,0.3); }
 
-        /* App Buttons */
-        button.btn {
-            background: var(--text); color: var(--bg); border: none; padding: 1rem 1.5rem;
-            border-radius: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+        /* ── List Items ── */
+        .list-item { background:var(--surface); border:1px solid transparent; border-radius:var(--radius); padding:1.1rem 1.25rem; margin-bottom:0.65rem; display:flex; justify-content:space-between; align-items:center; transition:transform 0.2s, background 0.2s, border-color 0.2s; box-shadow:0 2px 12px rgba(0,0,0,0.12); position:relative; overflow:hidden; }
+        .list-item:active { transform:scale(0.98); background:var(--surface-hover); }
+        .list-item.p-high { border-left:3px solid #ef4444; }
+        .list-item.p-medium { border-left:3px solid #f59e0b; }
+        .list-item.p-low { border-left:3px solid #3b82f6; }
+        .item-main { display:flex; align-items:center; gap:0.9rem; flex:1; min-width:0; }
+        .item-text { font-size:1rem; font-weight:500; transition:color 0.3s; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .item-meta { font-size:0.78rem; color:var(--text-muted); display:flex; align-items:center; gap:0.5rem; margin-top:4px; flex-wrap:wrap; }
+        .check-btn { width:32px; height:32px; border-radius:50%; border:2px solid var(--border); display:flex; align-items:center; justify-content:center; color:transparent; transition:all 0.3s cubic-bezier(0.4,0,0.2,1); cursor:pointer; flex-shrink:0; }
+        .completed .check-btn { background:var(--success); border-color:var(--success); color:white; transform:scale(1.1); }
+        .completed .item-text { text-decoration:line-through; color:var(--text-muted); }
+        .icon-btn { background:none; border:none; color:var(--text-muted); padding:8px; border-radius:50%; transition:0.2s; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
+        .icon-btn:active { transform:scale(0.8); background:rgba(255,255,255,0.1); }
+        .icon-btn:hover { color:var(--text); }
+
+        /* ── Progress ── */
+        .progress-header { display:flex; justify-content:space-between; align-items:center; margin:1.25rem 0 0.4rem; }
+        .progress-header span { font-size:0.85rem; font-weight:600; color:var(--text-muted); }
+        .progress-header .counter { color:var(--primary-accent); }
+        .progress-container { background:rgba(255,255,255,0.05); height:6px; border-radius:10px; overflow:hidden; }
+        .progress-fill { background:linear-gradient(90deg,var(--primary-accent),#60a5fa); height:100%; width:0%; transition:width 0.8s cubic-bezier(0.16,1,0.3,1); border-radius:10px; }
+        .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:1rem; margin-bottom:1.5rem; }
+        .card { background:var(--surface); padding:1.4rem; border-radius:var(--radius); border:1px solid rgba(255,255,255,0.02); }
+
+        /* ── Priority Badges ── */
+        .priority-badge { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:8px; font-size:0.7rem; font-weight:700; letter-spacing:0.02em; text-transform:uppercase; flex-shrink:0; }
+        .priority-badge i { font-size:12px; }
+        .priority-badge.pb-high { background:rgba(239,68,68,0.12); color:#f87171; }
+        .priority-badge.pb-medium { background:rgba(245,158,11,0.12); color:#fbbf24; }
+        .priority-badge.pb-low { background:rgba(59,130,246,0.12); color:#60a5fa; }
+
+        /* Priority Picker Button (input bar) */
+        .priority-picker-btn { display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.05); border:1px solid var(--border); padding:0.875rem 1rem; border-radius:14px; color:var(--text-muted); font-size:0.85rem; font-weight:500; cursor:pointer; white-space:nowrap; flex-shrink:0; transition:all 0.2s; position:relative; }
+        .priority-picker-btn:active { transform:scale(0.93); }
+        .priority-picker-btn .pp-dot { width:10px; height:10px; border-radius:50%; transition:0.15s; }
+        .priority-picker-btn.pp-high { color:#f87171; background:rgba(239,68,68,0.08); border-color:rgba(239,68,68,0.35); }
+        .priority-picker-btn.pp-high .pp-dot { background:#ef4444; }
+        .priority-picker-btn.pp-medium { color:#fbbf24; background:rgba(245,158,11,0.08); border-color:rgba(245,158,11,0.35); }
+        .priority-picker-btn.pp-medium .pp-dot { background:#f59e0b; }
+        .priority-picker-btn.pp-low { color:#60a5fa; background:rgba(59,130,246,0.08); border-color:rgba(59,130,246,0.35); }
+        .priority-picker-btn.pp-low .pp-dot { background:#3b82f6; }
+        /* Priority Dropdown */
+        .priority-dropdown { position:absolute; top:calc(100% + 6px); left:0; right:0; background:#1e1e21; border:1px solid var(--border); border-radius:14px; padding:0.4rem; z-index:50; box-shadow:0 12px 32px rgba(0,0,0,0.5); display:none; min-width:150px; }
+        .priority-dropdown.open { display:block; animation:fadeSlideUp 0.2s ease; }
+        .priority-option { display:flex; align-items:center; gap:8px; padding:0.65rem 0.8rem; border-radius:10px; font-size:0.85rem; font-weight:500; color:var(--text-muted); cursor:pointer; transition:background 0.12s; }
+        .priority-option:active { transform:scale(0.96); }
+        .priority-option:hover { background:rgba(255,255,255,0.06); }
+        .priority-option .po-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+        .priority-option.selected { color:var(--text); background:rgba(255,255,255,0.05); }
+
+        /* ── Filter Tabs ── */
+        .filter-tabs { display:flex; gap:0.25rem; background:rgba(255,255,255,0.03); padding:0.35rem; border-radius:16px; margin-bottom:1.5rem; overflow-x:auto; scrollbar-width:none; }
+        .filter-tabs::-webkit-scrollbar { display:none; }
+        .filter-tab { padding:0.5rem 1rem; border-radius:12px; font-size:0.8rem; font-weight:600; color:var(--text-muted); background:transparent; border:none; cursor:pointer; transition:all 0.2s; white-space:nowrap; display:flex; align-items:center; gap:5px; }
+        .filter-tab.active { background:rgba(255,255,255,0.1); color:var(--text); box-shadow:0 2px 8px rgba(0,0,0,0.15); }
+        .filter-tab:active { transform:scale(0.93); }
+        .filter-tab .ft-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+        .filter-tab .ft-count { font-size:0.7rem; background:rgba(255,255,255,0.08); padding:1px 6px; border-radius:8px; margin-left:2px; }
+        .filter-tab.active .ft-count { background:rgba(255,255,255,0.15); }
+
+        /* ── Toast ── */
+        #toast-container { position:fixed; top:max(env(safe-area-inset-top,0px),16px); left:0; right:0; display:flex; flex-direction:column; align-items:center; gap:8px; z-index:9999; pointer-events:none; padding:0 1rem; }
+        .toast { background:rgba(39,39,42,0.97); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); color:white; padding:11px 20px; border-radius:30px; font-weight:500; font-size:0.9rem; display:flex; align-items:center; gap:9px; box-shadow:0 15px 30px rgba(0,0,0,0.4); border:1px solid rgba(255,255,255,0.1); animation:slideDown 0.4s cubic-bezier(0.16,1,0.3,1) forwards, fadeOut 0.4s 2.5s forwards; }
+        .toast i { font-size:18px; }
+        .toast.success i { color:var(--success); }
+        .toast.danger i { color:var(--danger); }
+        .toast.info i { color:var(--primary-accent); }
+        @keyframes slideDown { from { opacity:0; transform:translateY(-24px) scale(0.9); } to { opacity:1; transform:translateY(0) scale(1); } }
+        @keyframes fadeOut { from { opacity:1; } to { opacity:0; transform:translateY(-16px) scale(0.9); } }
+
+        /* ── Timer ── */
+        .timer-display { font-size:clamp(4rem,18vw,7rem); font-weight:700; text-align:center; margin:1.75rem 0; font-variant-numeric:tabular-nums; letter-spacing:-2px; }
+
+        /* ══════════ DATE/TIME PICKER MODAL ══════════ */
+        .picker-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.65); backdrop-filter:blur(6px); z-index:8000; display:flex; align-items:flex-end; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.28s; }
+        .picker-overlay.open { opacity:1; pointer-events:all; }
+        .picker-sheet { background:#1c1c1f; border-radius:28px 28px 0 0; padding:0 1.25rem calc(1.5rem + var(--safe-bottom)); width:100%; max-width:480px; transform:translateY(100%); transition:transform 0.35s cubic-bezier(0.32,0.72,0,1); overscroll-behavior:contain; }
+        .picker-overlay.open .picker-sheet { transform:translateY(0); }
+        .picker-handle { width:40px; height:4px; background:rgba(255,255,255,0.18); border-radius:4px; margin:12px auto 0; }
+        .picker-header { display:flex; justify-content:space-between; align-items:center; padding:1rem 0 0.5rem; }
+        .picker-header h3 { font-size:1rem; font-weight:600; }
+        .picker-header-actions { display:flex; gap:0.5rem; }
+        .picker-clear-btn { background:rgba(255,255,255,0.07); border:none; color:var(--text-muted); padding:0.4rem 0.9rem; border-radius:10px; font-size:0.8rem; font-weight:600; cursor:pointer; }
+        .picker-done-btn { background:var(--primary-accent); border:none; color:white; padding:0.4rem 1rem; border-radius:10px; font-size:0.8rem; font-weight:700; cursor:pointer; }
+        .picker-section-label { font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); margin:1rem 0 0.6rem; }
+        .date-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; }
+        .day-name { font-size:0.7rem; color:var(--text-muted); font-weight:600; padding:4px 0 6px; }
+        .day-cell { aspect-ratio:1; display:flex; align-items:center; justify-content:center; border-radius:50%; font-size:0.88rem; font-weight:500; cursor:pointer; transition:background 0.15s, color 0.15s; color:var(--text); }
+        .day-cell:active { transform:scale(0.85); }
+        .day-cell.empty { pointer-events:none; }
+        .day-cell.today { color:var(--primary-accent); font-weight:700; }
+        .day-cell.selected { background:var(--primary-accent) !important; color:white !important; font-weight:700; }
+        .day-cell:not(.empty):not(.selected):hover { background:rgba(255,255,255,0.08); }
+        .month-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem; }
+        .month-nav span { font-size:1rem; font-weight:700; }
+        .month-nav-btn { background:rgba(255,255,255,0.07); border:none; color:var(--text); width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+        .month-nav-btn:active { background:rgba(255,255,255,0.15); transform:scale(0.88); }
+        .month-nav-btn i { font-size:20px; }
+        .time-picker-row { display:flex; align-items:center; justify-content:center; gap:0.5rem; background:rgba(255,255,255,0.04); border-radius:18px; padding:0.75rem; margin:0.5rem 0 0.25rem; }
+        .time-colon { font-size:1.8rem; font-weight:700; line-height:1; }
+        .time-wheel-wrapper { position:relative; height:160px; width:72px; overflow:hidden; flex-shrink:0; }
+        .time-wheel-wrapper::before { content:''; position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); height:44px; background:rgba(59,130,246,0.18); border-radius:12px; pointer-events:none; z-index:1; }
+        .time-wheel-wrapper::after { content:''; position:absolute; inset:0; background:linear-gradient(to bottom,#1c1c1f 0%,transparent 30%,transparent 70%,#1c1c1f 100%); pointer-events:none; z-index:2; }
+        .time-wheel { height:100%; overflow-y:scroll; scroll-snap-type:y mandatory; scrollbar-width:none; }
+        .time-wheel::-webkit-scrollbar { display:none; }
+        .time-slot { height:44px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; font-weight:600; color:var(--text-muted); scroll-snap-align:center; cursor:pointer; transition:color 0.15s; }
+        .time-slot.selected { color:var(--text); font-size:1.5rem; }
+        .ampm-wheel { width:52px; }
+        .ampm-wheel .time-slot { font-size:1rem; }
+        .ampm-wheel .time-slot.selected { font-size:1.1rem; }
+
+        /* ══════════ NOTE EDITOR MODAL ══════════ */
+        .note-editor-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:9000; display:flex; align-items:flex-end; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.3s; }
+        .note-editor-overlay.open { opacity:1; pointer-events:all; }
+        .note-editor { background:#1c1c1f; width:100%; max-width:560px; max-height:92dvh; border-radius:24px 24px 0 0; transform:translateY(100%); transition:transform 0.35s cubic-bezier(0.32,0.72,0,1); display:flex; flex-direction:column; overflow:hidden; overscroll-behavior:contain; }
+        .note-editor-overlay.open .note-editor { transform:translateY(0); }
+        .note-editor-header { display:flex; justify-content:space-between; align-items:center; padding:1rem 1.25rem 0.5rem; flex-shrink:0; }
+        .note-editor-header h3 { font-size:1rem; font-weight:600; }
+        .note-editor-body { flex:1; overflow-y:auto; padding:0 1.25rem; }
+        .note-editor-body input[type="text"] { width:100%; font-size:1.15rem; font-weight:600; background:transparent; padding:0.75rem 0; border-bottom:1px solid var(--border); border-radius:0; }
+        .note-editor-body input[type="text"]:focus { box-shadow:none; border-bottom-color:var(--primary-accent); }
+        .note-editor-body textarea { width:100%; font-size:0.95rem; background:transparent; padding:0.75rem 0; border:none; border-radius:0; resize:none; min-height:120px; line-height:1.6; }
+        .note-editor-body textarea:focus { box-shadow:none; }
+
+        /* Editor attachments preview */
+        .editor-attachments { display:flex; gap:8px; flex-wrap:wrap; padding:0.5rem 0; }
+        .editor-att { position:relative; border-radius:12px; overflow:hidden; }
+        .editor-att img { width:80px; height:80px; object-fit:cover; display:block; border-radius:12px; }
+        .editor-att-audio { display:flex; align-items:center; gap:6px; background:rgba(255,255,255,0.06); padding:8px 12px; border-radius:12px; font-size:0.8rem; color:var(--text-muted); }
+        .editor-att-audio i { font-size:18px; color:var(--primary-accent); }
+        .att-remove { position:absolute; top:4px; right:4px; background:rgba(0,0,0,0.7); border:none; color:white; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+        .att-remove i { font-size:14px; }
+
+        /* Editor toolbar */
+        .note-toolbar { display:flex; align-items:center; gap:4px; padding:0.6rem 1.25rem calc(0.6rem + var(--safe-bottom)); border-top:1px solid var(--border); background:rgba(255,255,255,0.02); flex-shrink:0; }
+        .note-toolbar button { background:rgba(255,255,255,0.06); border:none; color:var(--text-muted); padding:8px 12px; border-radius:10px; display:flex; align-items:center; gap:5px; font-size:0.78rem; font-weight:600; cursor:pointer; transition:0.15s; }
+        .note-toolbar button:active { background:rgba(255,255,255,0.12); transform:scale(0.92); }
+        .note-toolbar button.recording { background:rgba(239,68,68,0.2); color:#ef4444; }
+        .toolbar-spacer { flex:1; }
+        .color-dots { display:flex; gap:6px; align-items:center; }
+        .color-dot { width:20px; height:20px; border-radius:50%; border:2px solid transparent; cursor:pointer; transition:0.15s; flex-shrink:0; }
+        .color-dot:active { transform:scale(0.8); }
+        .color-dot.selected { border-color:white; transform:scale(1.15); }
+
+        /* ── Note Cards ── */
+        .note-card { position:relative; cursor:pointer; transition:transform 0.15s; border-left:3px solid transparent; }
+        .note-card:active { transform:scale(0.97); }
+        .note-images { display:flex; gap:6px; overflow-x:auto; margin-top:0.5rem; scrollbar-width:none; }
+        .note-images::-webkit-scrollbar { display:none; }
+        .note-thumb { width:72px; height:72px; object-fit:cover; border-radius:10px; flex-shrink:0; }
+        .note-audio { width:100%; height:36px; margin-top:0.5rem; border-radius:8px; }
+        .note-pin-badge { position:absolute; top:0.7rem; left:-8px; background:var(--primary-accent); color:white; padding:2px 8px 2px 6px; border-radius:0 8px 8px 0; font-size:0.65rem; font-weight:700; display:flex; align-items:center; gap:3px; }
+        .note-pin-badge i { font-size:12px; }
+
+        /* ── Goal Cards ── */
+        .goal-card { margin-bottom:0.9rem; padding:1.2rem; }
+        .subtask-input-row { display:flex; gap:0.4rem; margin-top:0.6rem; }
+        .subtask-input-row input { flex:1; padding:0.55rem 0.85rem; font-size:0.85rem; border-radius:12px; background:rgba(255,255,255,0.04); }
+        .subtask-input-row button { padding:0.55rem 0.85rem; border-radius:12px; }
+        .subtask-input-row button i { font-size:18px; }
+
+        /* ── Habit Dots ── */
+        .habit-dots { display:flex; gap:3px; align-items:center; margin-top:4px; }
+        .habit-dot { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,0.08); flex-shrink:0; transition:background 0.2s; }
+        .habit-dot.filled { background:var(--success); }
+        .habit-dot.today-dot { box-shadow:0 0 0 1.5px var(--primary-accent); }
+        .streak-badge { display:flex; align-items:center; color:#f59e0b; font-weight:700; background:rgba(245,158,11,0.15); padding:0.3rem 0.6rem; border-radius:10px; font-size:0.82rem; white-space:nowrap; }
+
+        /* ── Data Footer ── */
+        .data-footer { display:flex; align-items:center; justify-content:center; gap:0.75rem; padding:2rem 0 1rem; border-top:1px solid var(--border); margin-top:2rem; flex-wrap:wrap; }
+        .data-btn { background:rgba(255,255,255,0.04); border:1px solid var(--border); color:var(--text-muted); padding:0.55rem 1rem; border-radius:12px; display:flex; align-items:center; gap:6px; font-size:0.78rem; font-weight:600; cursor:pointer; transition:0.15s; }
+        .data-btn:active { background:rgba(255,255,255,0.08); transform:scale(0.95); }
+        .storage-info { font-size:0.72rem; color:var(--text-muted); }
+
+        /* ══════════ RESPONSIVE ══════════ */
+        @media (max-width:768px) {
+            body { flex-direction:column; }
+            nav { width:100%; height:auto; flex-direction:row; justify-content:space-around; padding:6px 4px calc(8px + var(--safe-bottom)); border-top:1px solid var(--border); border-right:none; position:fixed; bottom:0; left:0; right:0; z-index:100; background:rgba(18,18,20,0.92); gap:0; }
+            .nav-item { width:auto; padding:6px 10px; border-radius:14px; font-size:0.65rem; gap:3px; flex:1; }
+            .nav-item i { font-size:22px; }
+            .nav-item span { display:none; }
+            main { padding:1.25rem 1rem calc(var(--nav-height) + var(--safe-bottom) + 24px); height:100dvh; flex:1; }
+            .input-bar { flex-direction:column; padding:0.6rem; gap:0.5rem; border-radius:20px; }
+            .input-bar input[type="text"], .input-bar input[type="number"], .input-bar select { width:100%; min-width:unset; }
+            .input-bar .picker-row { display:flex; gap:0.5rem; }
+            .input-bar .custom-picker-btn { flex:1; justify-content:center; }
+            .input-bar button.btn { width:100%; justify-content:center; padding:1rem; }
+            #budget .input-bar { flex-direction:row; flex-wrap:wrap; }
+            #budget .input-bar input[type="number"] { width:90px; flex:none; }
+            #budget .input-bar select { width:100px; flex:none; }
+            #budget .input-bar input[type="text"] { flex:1; min-width:100px; }
+            #budget .input-bar button.btn { width:auto; flex:none; }
+            .grid { grid-template-columns:1fr; }
+            .list-item { padding:0.9rem 1rem; }
+            .picker-sheet { border-radius:24px 24px 0 0; }
+            .note-editor { border-radius:20px 20px 0 0; }
         }
-        button.btn:active { transform: scale(0.92); box-shadow: 0 2px 6px rgba(255, 255, 255, 0.1); }
-        button.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); box-shadow: none; }
-        button.btn-outline:active { background: rgba(255,255,255,0.05); }
-
-        /* App Lists */
-        .list-item {
-            background: var(--surface); border: 1px solid transparent; border-radius: var(--radius);
-            padding: 1.25rem 1.5rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;
-            transition: transform 0.2s, background 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        @media (min-width:769px) {
+            .note-editor-overlay { align-items:center; }
+            .note-editor { border-radius:24px; max-height:80vh; }
         }
-        .list-item:active { transform: scale(0.98); background: var(--surface-hover); }
-        .item-main { display: flex; align-items: center; gap: 1rem; flex: 1; }
-        
-        .item-text { font-size: 1.05rem; font-weight: 500; transition: color 0.3s; }
-        .item-meta { font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem; margin-top: 4px; }
-        
-        .check-btn {
-            width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border);
-            display: flex; align-items: center; justify-content: center; color: transparent;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer;
+        @media (max-width:420px) {
+            nav { padding-bottom:calc(4px + var(--safe-bottom)); }
+            .nav-item { padding:6px 6px; }
         }
-        .completed .check-btn { background: var(--success); border-color: var(--success); color: white; transform: scale(1.1); }
-        .completed .item-text { text-decoration: line-through; color: var(--text-muted); }
-
-        .icon-btn { background: none; border: none; color: var(--text-muted); padding: 8px; border-radius: 50%; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
-        .icon-btn:active { transform: scale(0.8); background: rgba(255,255,255,0.1); }
-        .icon-btn:hover { color: var(--text); }
-
-        /* Progress Bar (Updated with Text layout) */
-        .progress-header { display: flex; justify-content: space-between; align-items: center; margin: 1.5rem 0 0.5rem 0; }
-        .progress-header span { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); }
-        .progress-header .counter { color: var(--primary-accent); }
-        .progress-container { background: rgba(255,255,255,0.05); height: 8px; border-radius: 10px; overflow: hidden; margin-top: 0; }
-        .progress-fill { background: linear-gradient(90deg, var(--primary-accent), #60a5fa); height: 100%; width: 0%; transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1); border-radius: 10px; }
-
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
-        .card { background: var(--surface); padding: 1.5rem; border-radius: var(--radius); border: 1px solid rgba(255,255,255,0.02); }
-
-        /* Toast Notifications */
-        #toast-container {
-            position: fixed; top: env(safe-area-inset-top, 20px); left: 0; right: 0;
-            display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 9999; pointer-events: none;
-            padding-top: 20px;
-        }
-        .toast {
-            background: rgba(39, 39, 42, 0.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-            color: white; padding: 12px 24px; border-radius: 30px; font-weight: 500; font-size: 0.95rem;
-            display: flex; align-items: center; gap: 10px; box-shadow: 0 15px 30px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1);
-            animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards, fadeOut 0.4s 2.5s forwards;
-        }
-        .toast i { font-size: 20px; }
-        .toast.success i { color: var(--success); }
-        .toast.danger i { color: var(--danger); }
-        .toast.info i { color: var(--primary-accent); }
-        @keyframes slideDown { from { opacity: 0; transform: translateY(-30px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        @keyframes fadeOut { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-20px) scale(0.9); } }
-
-        /* Pomodoro Timer */
-        .timer-display { font-size: clamp(4rem, 15vw, 7rem); font-weight: 700; text-align: center; margin: 2rem 0; font-variant-numeric: tabular-nums; letter-spacing: -2px; }
-
-        /* FIXED Mobile Adjustments */
-        @media (max-width: 768px) {
-            body { flex-direction: column; }
-            nav { 
-                width: 100%; height: auto; flex-direction: row; justify-content: space-around; 
-                /* Ensures the nav doesn't cut off at the very bottom of the screen */
-                padding: 10px 10px calc(15px + env(safe-area-inset-bottom)) 10px; 
-                border-top: 1px solid var(--border); border-right: none;
-                position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
-                background: rgba(24, 24, 27, 0.85);
-            }
-            main { 
-                /* Extra padding at the bottom so the last item scrolls ABOVE the nav bar */
-                padding: 1.5rem 1.5rem calc(130px + env(safe-area-inset-bottom)) 1.5rem; 
-                height: 100dvh; 
-            }
-            .nav-item span { display: none; }
-            .nav-item { width: auto; padding: 10px 15px; }
-        }
+        @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
     </style>
 </head>
 <body>
-
-    <!-- Toast Container -->
     <div id="toast-container"></div>
+    <input type="file" id="noteImageInput" accept="image/*" style="display:none" onchange="handleNoteImage(this)">
+
+    <!-- Date/Time Picker Modal -->
+    <div class="picker-overlay" id="pickerOverlay" onclick="closePicker(event)">
+        <div class="picker-sheet">
+            <div class="picker-handle"></div>
+            <div class="picker-header">
+                <h3 id="pickerTitle">Select Date</h3>
+                <div class="picker-header-actions">
+                    <button class="picker-clear-btn" onclick="clearPicker()">Clear</button>
+                    <button class="picker-done-btn" onclick="confirmPicker()">Done</button>
+                </div>
+            </div>
+            <div id="pickerDateSection">
+                <p class="picker-section-label">Date</p>
+                <div class="month-nav">
+                    <button class="month-nav-btn" onclick="changeMonth(-1)"><i class="material-icons-round">chevron_left</i></button>
+                    <span id="monthLabel"></span>
+                    <button class="month-nav-btn" onclick="changeMonth(1)"><i class="material-icons-round">chevron_right</i></button>
+                </div>
+                <div class="date-grid" id="dateGrid">
+                    <div class="day-name">Su</div><div class="day-name">Mo</div><div class="day-name">Tu</div><div class="day-name">We</div><div class="day-name">Th</div><div class="day-name">Fr</div><div class="day-name">Sa</div>
+                </div>
+            </div>
+            <div id="pickerTimeSection">
+                <p class="picker-section-label">Time</p>
+                <div class="time-picker-row">
+                    <div class="time-wheel-wrapper"><div class="time-wheel" id="hourWheel"></div></div>
+                    <div class="time-colon">:</div>
+                    <div class="time-wheel-wrapper"><div class="time-wheel" id="minuteWheel"></div></div>
+                    <div class="time-wheel-wrapper ampm-wheel"><div class="time-wheel" id="ampmWheel"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Note Editor Modal -->
+    <div class="note-editor-overlay" id="noteEditorOverlay" onclick="if(event.target===this)closeNoteEditor()">
+        <div class="note-editor">
+            <div class="picker-handle" style="margin-bottom:0"></div>
+            <div class="note-editor-header">
+                <button class="picker-clear-btn" onclick="closeNoteEditor()">Cancel</button>
+                <h3 id="noteEditorTitle">New Note</h3>
+                <div style="display:flex;gap:0.4rem;">
+                    <button class="icon-btn" id="noteDeleteBtn" style="display:none;color:var(--danger);" onclick="deleteEditingNote()"><i class="material-icons-round">delete</i></button>
+                    <button class="icon-btn" id="notePinBtn" onclick="toggleEditorPin()" style="color:var(--text-muted);"><i class="material-icons-round">push_pin</i></button>
+                    <button class="picker-done-btn" onclick="saveNote()">Save</button>
+                </div>
+            </div>
+            <div class="note-editor-body">
+                <input type="text" id="editorNoteTitle" placeholder="Title">
+                <textarea id="editorNoteBody" placeholder="Write something..." rows="6"></textarea>
+                <div class="editor-attachments" id="editorAttachments"></div>
+            </div>
+            <div class="note-toolbar">
+                <button onclick="document.getElementById('noteImageInput').click()"><i class="material-icons-round" style="font-size:18px">image</i> Image</button>
+                <button id="noteRecordBtn" onclick="toggleNoteRecording()"><i class="material-icons-round" style="font-size:18px">mic</i> Record</button>
+                <div class="toolbar-spacer"></div>
+                <div class="color-dots" id="colorDots"></div>
+            </div>
+        </div>
+    </div>
 
     <nav>
         <div class="nav-item active" data-target="todo"><i class="material-icons-round">task_alt</i><span>Tasks</span></div>
@@ -211,43 +355,55 @@
             </header>
             <div class="input-bar">
                 <input type="text" id="todoInput" placeholder="What needs to be done?">
-                
-                <!-- NEW: 100% Custom Date Picker -->
-                <div class="custom-picker">
-                    <i class="material-icons-round">calendar_today</i>
-                    <span id="todoDateLabel">Date</span>
-                    <input type="date" id="todoDate" onchange="document.getElementById('todoDateLabel').innerText = this.value || 'Date'; document.getElementById('todoDateLabel').style.color = 'var(--text)';">
+                <div class="picker-row">
+                    <button class="custom-picker-btn" id="todoDateBtn" onclick="openPicker('todo','date')">
+                        <i class="material-icons-round">calendar_today</i><span id="todoDateLabel">Date</span>
+                    </button>
+                    <button class="custom-picker-btn" id="todoTimeBtn" onclick="openPicker('todo','time')">
+                        <i class="material-icons-round">schedule</i><span id="todoTimeLabel">Time</span>
+                    </button>
+                    <div style="position:relative;flex-shrink:0;">
+                        <button class="priority-picker-btn" id="todoPriorityBtn" onclick="togglePriorityDropdown()">
+                            <span class="pp-dot" id="ppDot" style="background:var(--text-muted);opacity:0.4;"></span>
+                            <span id="ppLabel">Priority</span>
+                            <i class="material-icons-round" style="font-size:16px;margin-left:2px;">expand_more</i>
+                        </button>
+                        <div class="priority-dropdown" id="priorityDropdown">
+                            <div class="priority-option" data-val="" onclick="selectPriority('')"><span class="po-dot" style="background:var(--text-muted);opacity:0.3;"></span> None</div>
+                            <div class="priority-option" data-val="high" onclick="selectPriority('high')"><span class="po-dot" style="background:#ef4444;"></span> Urgent</div>
+                            <div class="priority-option" data-val="medium" onclick="selectPriority('medium')"><span class="po-dot" style="background:#f59e0b;"></span> Important</div>
+                            <div class="priority-option" data-val="low" onclick="selectPriority('low')"><span class="po-dot" style="background:#3b82f6;"></span> Normal</div>
+                        </div>
+                    </div>
                 </div>
-                
-                <!-- NEW: 100% Custom Time Picker -->
-                <div class="custom-picker">
-                    <i class="material-icons-round">schedule</i>
-                    <span id="todoTimeLabel">Time</span>
-                    <input type="time" id="todoTime" onchange="document.getElementById('todoTimeLabel').innerText = this.value || 'Time'; document.getElementById('todoTimeLabel').style.color = 'var(--text)';">
-                </div>
-
-                <button class="btn" onclick="app.addTodo()"><i class="material-icons-round">add</i></button>
+                <button class="btn" onclick="app.addTodo()"><i class="material-icons-round">add</i> Add Task</button>
+            </div>
+            <div class="filter-tabs" id="todoFilters">
+                <button class="filter-tab active" data-filter="all" onclick="setTodoFilter('all')">All <span class="ft-count" id="ftAll"></span></button>
+                <button class="filter-tab" data-filter="active" onclick="setTodoFilter('active')">Active <span class="ft-count" id="ftActive"></span></button>
+                <button class="filter-tab" data-filter="done" onclick="setTodoFilter('done')">Done <span class="ft-count" id="ftDone"></span></button>
+                <button class="filter-tab" data-filter="high" onclick="setTodoFilter('high')"><span class="ft-dot" style="background:#ef4444;"></span> Urgent</button>
+                <button class="filter-tab" data-filter="medium" onclick="setTodoFilter('medium')"><span class="ft-dot" style="background:#f59e0b;"></span> Important</button>
+                <button class="filter-tab" data-filter="low" onclick="setTodoFilter('low')"><span class="ft-dot" style="background:#3b82f6;"></span> Normal</button>
             </div>
             <div id="todoList"></div>
         </section>
 
         <!-- 2. NOTES -->
         <section id="notes" class="section">
-            <header><h1>Notes</h1><p>Capture ideas and detailed thoughts.</p></header>
-            <div class="card" style="margin-bottom: 2rem; border-radius: 24px;">
-                <input type="text" id="noteTitle" placeholder="Title" style="width: 100%; margin-bottom: 1rem; font-weight: 600; font-size: 1.1rem; background: rgba(255,255,255,0.03);">
-                <textarea id="noteBody" rows="4" placeholder="Start typing..." style="width: 100%; margin-bottom: 1rem; resize: none; background: rgba(255,255,255,0.03);"></textarea>
-                <button class="btn" style="width: 100%; justify-content: center;" onclick="app.addNote()">Save Note</button>
-            </div>
+            <header><h1>Notes</h1><p>Capture ideas, images, and voice memos.</p></header>
+            <button class="btn btn-accent" style="width:100%;justify-content:center;margin-bottom:1.5rem;border-radius:18px;padding:1rem;" onclick="openNoteEditor()">
+                <i class="material-icons-round">add</i> New Note
+            </button>
             <div class="grid" id="notesGrid"></div>
         </section>
 
         <!-- 3. GOALS -->
         <section id="goals" class="section">
-            <header><h1>Goals</h1><p>Macro objectives and actionable steps.</p></header>
+            <header><h1>Goals</h1><p>Macro objectives with actionable steps.</p></header>
             <div class="input-bar">
                 <input type="text" id="goalInput" placeholder="Define a major goal...">
-                <button class="btn" onclick="app.addGoal()"><i class="material-icons-round">add</i></button>
+                <button class="btn" onclick="app.addGoal()"><i class="material-icons-round">add</i> Add Goal</button>
             </div>
             <div id="goalList"></div>
         </section>
@@ -255,16 +411,16 @@
         <!-- 4. POMODORO -->
         <section id="pomodoro" class="section">
             <header><h1>Focus Timer</h1><p>Deep work and recovery sessions.</p></header>
-            <div class="card" style="text-align: center; padding: 3rem 1rem; border-radius: 32px;">
-                <div style="display: flex; justify-content: center; gap: 0.5rem; background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 20px; display: inline-flex;">
-                    <button class="btn btn-outline" style="border:none; padding: 0.5rem 1rem;" id="btnFocus" onclick="app.setPomoMode('focus')">Focus</button>
-                    <button class="btn btn-outline" style="border:none; padding: 0.5rem 1rem;" id="btnShort" onclick="app.setPomoMode('short')">Short</button>
-                    <button class="btn btn-outline" style="border:none; padding: 0.5rem 1rem;" id="btnLong" onclick="app.setPomoMode('long')">Long</button>
+            <div class="card" style="text-align:center;padding:2.5rem 1rem;border-radius:28px;">
+                <div style="display:inline-flex;background:rgba(255,255,255,0.05);padding:0.4rem;border-radius:18px;gap:0.25rem;margin-bottom:0.5rem;">
+                    <button class="btn btn-outline" style="border:none;padding:0.5rem 1.1rem;border-radius:14px;" id="btnFocus" onclick="app.setPomoMode('focus')">Focus</button>
+                    <button class="btn btn-outline" style="border:none;padding:0.5rem 1.1rem;border-radius:14px;" id="btnShort" onclick="app.setPomoMode('short')">Short</button>
+                    <button class="btn btn-outline" style="border:none;padding:0.5rem 1.1rem;border-radius:14px;" id="btnLong" onclick="app.setPomoMode('long')">Long</button>
                 </div>
                 <div class="timer-display" id="timerDisplay">25:00</div>
-                <div style="display: flex; justify-content: center; gap: 1rem;">
-                    <button class="btn" id="timerStartBtn" onclick="app.toggleTimer()" style="border-radius: 50px; padding: 1rem 2rem;"><i class="material-icons-round">play_arrow</i> Start</button>
-                    <button class="icon-btn" onclick="app.resetTimer()" style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 50%;"><i class="material-icons-round">refresh</i></button>
+                <div style="display:flex;justify-content:center;gap:1rem;">
+                    <button class="btn" id="timerStartBtn" onclick="app.toggleTimer()" style="border-radius:50px;padding:1rem 2rem;"><i class="material-icons-round">play_arrow</i> Start</button>
+                    <button class="icon-btn" onclick="app.resetTimer()" style="background:rgba(255,255,255,0.06);padding:1rem;border-radius:50%;"><i class="material-icons-round">refresh</i></button>
                 </div>
             </div>
         </section>
@@ -274,20 +430,15 @@
             <header><h1>Agenda</h1><p>Upcoming events and meetings.</p></header>
             <div class="input-bar">
                 <input type="text" id="eventTitle" placeholder="Event Title">
-                
-                <div class="custom-picker">
-                    <i class="material-icons-round">calendar_today</i>
-                    <span id="eventDateLabel">Date</span>
-                    <input type="date" id="eventDate" onchange="document.getElementById('eventDateLabel').innerText = this.value || 'Date'; document.getElementById('eventDateLabel').style.color = 'var(--text)';">
+                <div class="picker-row">
+                    <button class="custom-picker-btn" id="eventDateBtn" onclick="openPicker('event','date')">
+                        <i class="material-icons-round">calendar_today</i><span id="eventDateLabel">Date</span>
+                    </button>
+                    <button class="custom-picker-btn" id="eventTimeBtn" onclick="openPicker('event','time')">
+                        <i class="material-icons-round">schedule</i><span id="eventTimeLabel">Time</span>
+                    </button>
                 </div>
-                
-                <div class="custom-picker">
-                    <i class="material-icons-round">schedule</i>
-                    <span id="eventTimeLabel">Time</span>
-                    <input type="time" id="eventTime" onchange="document.getElementById('eventTimeLabel').innerText = this.value || 'Time'; document.getElementById('eventTimeLabel').style.color = 'var(--text)';">
-                </div>
-
-                <button class="btn" onclick="app.addEvent()"><i class="material-icons-round">add</i></button>
+                <button class="btn" onclick="app.addEvent()"><i class="material-icons-round">add</i> Add Event</button>
             </div>
             <div id="eventList"></div>
         </section>
@@ -295,33 +446,31 @@
         <!-- 6. BUDGET -->
         <section id="budget" class="section">
             <header>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;gap:1rem;">
                     <div><h1>Budget</h1><p>Monitor your finances.</p></div>
-                    <div style="text-align: right; background: rgba(255,255,255,0.05); padding: 0.5rem 1rem; border-radius: 16px;">
-                        <p style="color: var(--text-muted); font-size: 0.75rem;">Savings Goal ($)</p>
-                        <input type="number" id="savingsGoalInput" onchange="app.updateSavingsGoal(this.value)" style="width: 80px; padding: 0.25rem; border: none; background: transparent; font-weight: 700; color: white;">
+                    <div style="text-align:right;background:rgba(255,255,255,0.05);padding:0.5rem 1rem;border-radius:14px;flex-shrink:0;">
+                        <p style="color:var(--text-muted);font-size:0.72rem;margin-bottom:2px;">Savings Goal ($)</p>
+                        <input type="number" id="savingsGoalInput" onchange="app.updateSavingsGoal(this.value)" style="width:80px;padding:0.2rem;border:none;background:transparent;font-weight:700;color:white;font-size:1rem;user-select:auto;">
                     </div>
                 </div>
-                <div class="progress-container"><div class="progress-fill" id="budgetProgress" style="background: linear-gradient(90deg, #10b981, #34d399);"></div></div>
+                <div class="progress-container"><div class="progress-fill" id="budgetProgress" style="background:linear-gradient(90deg,#10b981,#34d399);"></div></div>
             </header>
-            
             <div class="grid">
-                <div class="card" style="border-left: 4px solid var(--primary-accent);">
-                    <p style="color: var(--text-muted)">Total Balance</p>
-                    <h2 id="budgBalance" style="font-size: 2.2rem; margin-top: 0.5rem;">$0.00</h2>
+                <div class="card" style="border-left:4px solid var(--primary-accent);">
+                    <p style="color:var(--text-muted);font-size:0.85rem;">Total Balance</p>
+                    <h2 id="budgBalance" style="font-size:2rem;margin-top:0.4rem;letter-spacing:-1px;">$0.00</h2>
                 </div>
                 <div class="card">
-                    <p style="color: var(--text-muted)">Cashflow</p>
-                    <div style="display: flex; justify-content: space-between; margin-top: 1rem; font-size: 1.2rem; font-weight: 700;">
-                        <span style="color: var(--success)" id="budgIncome">+$0.00</span>
-                        <span style="color: var(--danger)" id="budgExpense">-$0.00</span>
+                    <p style="color:var(--text-muted);font-size:0.85rem;">Cashflow</p>
+                    <div style="display:flex;justify-content:space-between;margin-top:0.75rem;font-size:1.15rem;font-weight:700;">
+                        <span style="color:var(--success)" id="budgIncome">+$0.00</span>
+                        <span style="color:var(--danger)" id="budgExpense">-$0.00</span>
                     </div>
                 </div>
             </div>
-
             <div class="input-bar">
-                <input type="number" id="budgAmt" placeholder="Amt ($)" style="width: 100px; flex: none;">
-                <select id="budgType" style="flex: none; width: 110px;">
+                <input type="number" id="budgAmt" placeholder="Amt ($)" style="width:100px;flex:none;">
+                <select id="budgType" style="flex:none;width:110px;">
                     <option value="income">Income</option>
                     <option value="expense">Expense</option>
                 </select>
@@ -333,331 +482,597 @@
 
         <!-- 7. HABITS -->
         <section id="habits" class="section">
-            <header><h1>Habit Tracker</h1><p>Streaks update daily.</p></header>
+            <header><h1>Habit Tracker</h1><p>Streaks update daily. Tap to check in.</p></header>
             <div class="input-bar">
                 <input type="text" id="habitInput" placeholder="New habit (e.g., Drink Water)">
-                <button class="btn" onclick="app.addHabit()"><i class="material-icons-round">add</i></button>
+                <button class="btn" onclick="app.addHabit()"><i class="material-icons-round">add</i> Add Habit</button>
             </div>
             <div id="habitList"></div>
         </section>
+
+        <!-- Data Management -->
+        <div class="data-footer">
+            <button class="data-btn" onclick="exportData()"><i class="material-icons-round" style="font-size:16px">download</i> Export</button>
+            <button class="data-btn" onclick="importData()"><i class="material-icons-round" style="font-size:16px">upload</i> Import</button>
+            <span class="storage-info" id="storageInfo"></span>
+        </div>
     </main>
 
     <script>
-        // --- Navigation Logic ---
-        document.querySelectorAll('.nav-item').forEach(item => {
-            item.addEventListener('click', () => {
-                hapticFeedback();
-                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-                item.classList.add('active');
-                document.getElementById(item.dataset.target).classList.add('active');
-                window.scrollTo(0, 0); 
-            });
-        });
+    /* ══════════════════════════════════════════════
+       CONSTANTS & STATE
+    ══════════════════════════════════════════════ */
+    const AUDIO = new Audio('https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3');
+    const TODAY = new Date().toISOString().split('T')[0];
+    const NOTE_COLORS = {
+        default: { bg:'var(--surface)', border:'transparent' },
+        blue:    { bg:'rgba(59,130,246,0.07)', border:'rgba(59,130,246,0.4)' },
+        green:   { bg:'rgba(16,185,129,0.07)', border:'rgba(16,185,129,0.4)' },
+        purple:  { bg:'rgba(168,85,247,0.07)', border:'rgba(168,85,247,0.4)' },
+        amber:   { bg:'rgba(245,158,11,0.07)', border:'rgba(245,158,11,0.4)' },
+        red:     { bg:'rgba(239,68,68,0.07)', border:'rgba(239,68,68,0.4)' }
+    };
+    const COLOR_HEX = { default:'#27272a', blue:'#3b82f6', green:'#10b981', purple:'#a855f7', amber:'#f59e0b', red:'#ef4444' };
+    let todoFilter = 'all';
 
-        // --- Native App Feel Mechanics ---
-        const AUDIO = new Audio('https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3');
-        const TODAY = new Date().toISOString().split('T')[0];
+    function hapticFeedback() { if (navigator.vibrate) navigator.vibrate(30); }
+    function showToast(msg, icon, type='info') {
+        const c = document.getElementById('toast-container'), t = document.createElement('div');
+        t.className = `toast ${type}`;
+        t.innerHTML = `<i class="material-icons-round">${icon}</i> <span>${msg}</span>`;
+        c.appendChild(t); setTimeout(() => t.remove(), 3000);
+    }
+    function formatDate(s) { if(!s)return''; const d=new Date(s+'T00:00:00'); return d.toLocaleDateString('en-US',{month:'short',day:'numeric'}); }
+    function formatTime(s) { if(!s)return''; const[h,m]=s.split(':').map(Number); return `${h%12||12}:${m.toString().padStart(2,'0')} ${h<12?'AM':'PM'}`; }
+    function relativeDate(s) { if(!s)return''; if(s===TODAY)return'Today'; const y=new Date();y.setDate(y.getDate()-1); if(s===y.toISOString().split('T')[0])return'Yesterday'; return formatDate(s); }
 
-        function hapticFeedback() { if (navigator.vibrate) navigator.vibrate(40); }
-
-        function showToast(message, iconName, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            toast.innerHTML = `<i class="material-icons-round">${iconName}</i> <span>${message}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 3000);
+    /* ══════════════════════════════════════════════
+       DATE / TIME PICKER
+    ══════════════════════════════════════════════ */
+    const picker = { context:null, selectedDate:null, selectedTime:null, viewYear:0, viewMonth:0, state:{} };
+    function openPicker(prefix, mode) {
+        hapticFeedback(); picker.context = { prefix, mode };
+        const saved = picker.state[prefix] || {};
+        picker.selectedDate = saved.date || null; picker.selectedTime = saved.time || null;
+        const showDate = mode==='date'||mode==='both', showTime = mode==='time'||mode==='both';
+        document.getElementById('pickerDateSection').style.display = showDate?'':'none';
+        document.getElementById('pickerTimeSection').style.display = showTime?'':'none';
+        document.getElementById('pickerTitle').textContent = {date:'Select Date',time:'Select Time',both:'Select Date & Time'}[mode]||'Select';
+        if(showDate) { const b=picker.selectedDate?new Date(picker.selectedDate+'T00:00:00'):new Date(); picker.viewYear=b.getFullYear(); picker.viewMonth=b.getMonth(); renderCalendar(); }
+        if(showTime) renderTimeWheels();
+        document.getElementById('pickerOverlay').classList.add('open');
+    }
+    function closePicker(e) { if(e&&e.target!==document.getElementById('pickerOverlay'))return; document.getElementById('pickerOverlay').classList.remove('open'); }
+    function clearPicker() {
+        hapticFeedback(); const{prefix,mode}=picker.context; if(!picker.state[prefix])picker.state[prefix]={};
+        if(mode==='date'||mode==='both'){picker.state[prefix].date=null;picker.selectedDate=null;updatePickerBtn(prefix,'date',null);}
+        if(mode==='time'||mode==='both'){picker.state[prefix].time=null;picker.selectedTime=null;updatePickerBtn(prefix,'time',null);}
+        document.getElementById('pickerOverlay').classList.remove('open');
+    }
+    function confirmPicker() {
+        hapticFeedback(); const{prefix,mode}=picker.context; if(!picker.state[prefix])picker.state[prefix]={};
+        if(mode==='date'||mode==='both'){picker.state[prefix].date=picker.selectedDate;updatePickerBtn(prefix,'date',picker.selectedDate);}
+        if(mode==='time'||mode==='both'){const t=readTimeWheels();picker.state[prefix].time=t;picker.selectedTime=t;updatePickerBtn(prefix,'time',t);}
+        document.getElementById('pickerOverlay').classList.remove('open');
+    }
+    function updatePickerBtn(prefix, field, value) {
+        const btn=document.getElementById(`${prefix}${field==='date'?'Date':'Time'}Btn`), label=document.getElementById(`${prefix}${field==='date'?'Date':'Time'}Label`);
+        if(!btn||!label)return;
+        if(value){let d=value;if(field==='date')d=formatDate(value);else d=formatTime(value);label.textContent=d;btn.classList.add('has-value');}
+        else{label.textContent=field==='date'?'Date':'Time';btn.classList.remove('has-value');}
+    }
+    function renderCalendar() {
+        const y=picker.viewYear,m=picker.viewMonth;
+        const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+        document.getElementById('monthLabel').textContent=`${months[m]} ${y}`;
+        const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),todayStr=new Date().toISOString().split('T')[0];
+        const grid=document.getElementById('dateGrid'),headers=[...grid.querySelectorAll('.day-name')];
+        grid.innerHTML=''; headers.forEach(h=>grid.appendChild(h));
+        for(let i=0;i<first;i++){const c=document.createElement('div');c.className='day-cell empty';grid.appendChild(c);}
+        for(let d=1;d<=days;d++){
+            const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,c=document.createElement('div');
+            c.className='day-cell'; if(ds===todayStr)c.classList.add('today'); if(ds===picker.selectedDate)c.classList.add('selected');
+            c.textContent=d; c.addEventListener('click',()=>{picker.selectedDate=ds;grid.querySelectorAll('.day-cell.selected').forEach(x=>x.classList.remove('selected'));c.classList.add('selected');hapticFeedback();});
+            grid.appendChild(c);
         }
+    }
+    function changeMonth(d){hapticFeedback();picker.viewMonth+=d;if(picker.viewMonth<0){picker.viewMonth=11;picker.viewYear--;}if(picker.viewMonth>11){picker.viewMonth=0;picker.viewYear++;}renderCalendar();}
+    function renderTimeWheels() {
+        const hw=document.getElementById('hourWheel'),mw=document.getElementById('minuteWheel'),aw=document.getElementById('ampmWheel');
+        let iH=12,iM=0,iA='AM';
+        if(picker.selectedTime){let[h,m]=picker.selectedTime.split(':').map(Number);iA=h<12?'AM':'PM';iH=h%12||12;iM=m;}
+        [hw,mw,aw].forEach(w=>w.innerHTML='');
+        const pad=w=>{[0,1].forEach(()=>{const s=document.createElement('div');s.className='time-slot';w.appendChild(s);});};
+        pad(hw); for(let h=1;h<=12;h++){const s=document.createElement('div');s.className='time-slot'+(h===iH?' selected':'');s.textContent=h;hw.appendChild(s);} pad(hw);
+        pad(mw); for(let m=0;m<=59;m++){const s=document.createElement('div');s.className='time-slot'+(m===iM?' selected':'');s.textContent=m.toString().padStart(2,'0');mw.appendChild(s);} pad(mw);
+        pad(aw); ['AM','PM'].forEach(a=>{const s=document.createElement('div');s.className='time-slot'+(a===iA?' selected':'');s.textContent=a;aw.appendChild(s);}); pad(aw);
+        requestAnimationFrame(()=>{[hw,mw,aw].forEach(w=>{scrollWheelToSelected(w);setupWheelListener(w);});});
+    }
+    function scrollWheelToSelected(w){const s=w.querySelector('.selected');if(!s)return;w.scrollTop=([...w.children].indexOf(s)-2)*44;}
+    function setupWheelListener(w){const n=w.cloneNode(true);w.parentNode.replaceChild(n,w);let t;n.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>snapWheel(n),80);});}
+    function snapWheel(w){const i=Math.round(w.scrollTop/44)+2,s=w.querySelectorAll('.time-slot');s.forEach(x=>x.classList.remove('selected'));if(s[i])s[i].classList.add('selected');w.scrollTo({top:(i-2)*44,behavior:'smooth'});hapticFeedback();}
+    function readTimeWheels(){const h=document.getElementById('hourWheel').querySelector('.selected'),m=document.getElementById('minuteWheel').querySelector('.selected'),a=document.getElementById('ampmWheel').querySelector('.selected');let hr=parseInt(h?.textContent||'12'),mn=parseInt(m?.textContent||'0');const ap=a?.textContent||'AM';if(ap==='AM'&&hr===12)hr=0;if(ap==='PM'&&hr!==12)hr+=12;return`${hr.toString().padStart(2,'0')}:${mn.toString().padStart(2,'0')}`;}
+    function getPickerValue(p,f){return picker.state[p]?.[f]||'';}
 
-        const app = {
-            data: JSON.parse(localStorage.getItem('zenithOS')) || {
-                todos: [], notes: [], goals: [], events: [],
-                budget: { transactions: [], savingsGoal: 1000 }, habits: []
-            },
-            save() { localStorage.setItem('zenithOS', JSON.stringify(this.data)); this.renderAll(); },
-            renderAll() { this.renderTodos(); this.renderNotes(); this.renderGoals(); this.renderEvents(); this.renderBudget(); this.renderHabits(); },
+    /* ══════════════════════════════════════════════
+       NOTE EDITOR
+    ══════════════════════════════════════════════ */
+    const noteEditor = { editingId:null, attachments:[], color:'default', pinned:false, isRecording:false, mediaRecorder:null, audioChunks:[] };
 
-            // --- 1. TODOS (With Edit Fix & Counters) ---
-            addTodo() {
-                const text = document.getElementById('todoInput').value, date = document.getElementById('todoDate').value, time = document.getElementById('todoTime').value;
-                if (!text) return;
-                hapticFeedback();
-                this.data.todos.push({ id: Date.now(), text, date, time, done: false });
-                
-                // Reset inputs and labels
-                document.getElementById('todoInput').value = '';
-                document.getElementById('todoDate').value = '';
-                document.getElementById('todoTime').value = '';
-                document.getElementById('todoDateLabel').innerText = 'Date';
-                document.getElementById('todoDateLabel').style.color = 'var(--text-muted)';
-                document.getElementById('todoTimeLabel').innerText = 'Time';
-                document.getElementById('todoTimeLabel').style.color = 'var(--text-muted)';
-                
-                showToast('Task added', 'check_circle', 'success');
-                this.save();
-            },
-            toggleTodo(id) { 
-                const t = this.data.todos.find(t => t.id === id); 
-                t.done = !t.done; 
-                hapticFeedback();
-                if(t.done) { AUDIO.play(); showToast('Task completed!', 'celebration', 'success'); }
-                this.save(); 
-            },
-            deleteTodo(id) { hapticFeedback(); this.data.todos = this.data.todos.filter(t => t.id !== id); showToast('Task deleted', 'delete', 'danger'); this.save(); },
-            editTodo(id) {
-                hapticFeedback();
-                const t = this.data.todos.find(t => t.id === id);
-                const newText = prompt("Edit Task Description:", t.text);
-                if (newText && newText.trim() !== '') {
-                    t.text = newText.trim();
-                    showToast('Task updated', 'edit', 'info');
-                    this.save();
-                }
-            },
-            renderTodos() {
-                const list = document.getElementById('todoList');
-                let html = ''; let completed = 0;
-                this.data.todos.forEach(t => {
-                    if (t.done) completed++;
-                    html += `
-                    <div class="list-item ${t.done ? 'completed' : ''}">
-                        <div class="item-main" onclick="app.toggleTodo(${t.id})" style="cursor:pointer;">
-                            <div class="check-btn"><i class="material-icons-round" style="font-size:18px;">check</i></div>
-                            <div>
-                                <div class="item-text">${t.text}</div>
-                                ${(t.date || t.time) ? `<div class="item-meta"><i class="material-icons-round" style="font-size:14px">event</i> ${t.date} ${t.time}</div>` : ''}
-                            </div>
-                        </div>
-                        <div style="display: flex; gap: 4px;">
-                            <button class="icon-btn" onclick="event.stopPropagation(); app.editTodo(${t.id})"><i class="material-icons-round">edit</i></button>
-                            <button class="icon-btn" onclick="event.stopPropagation(); app.deleteTodo(${t.id})"><i class="material-icons-round">delete_outline</i></button>
-                        </div>
-                    </div>`;
-                });
-                list.innerHTML = html;
-                
-                // Update Progress Header Text & Bar
-                const total = this.data.todos.length;
-                document.getElementById('todoProgressText').innerText = `${completed} / ${total}`;
-                document.getElementById('todoProgress').style.width = total ? `${(completed / total) * 100}%` : '0%';
-            },
+    function openNoteEditor(id) {
+        hapticFeedback();
+        const overlay = document.getElementById('noteEditorOverlay');
+        if (id) {
+            const n = app.data.notes.find(n => n.id === id);
+            if (!n) return;
+            noteEditor.editingId = id;
+            document.getElementById('editorNoteTitle').value = n.title || '';
+            document.getElementById('editorNoteBody').value = n.content || '';
+            noteEditor.attachments = [...(n.attachments || [])];
+            noteEditor.color = n.color || 'default';
+            noteEditor.pinned = n.pinned || false;
+            document.getElementById('noteEditorTitle').textContent = 'Edit Note';
+            document.getElementById('noteDeleteBtn').style.display = '';
+        } else {
+            noteEditor.editingId = null;
+            document.getElementById('editorNoteTitle').value = '';
+            document.getElementById('editorNoteBody').value = '';
+            noteEditor.attachments = [];
+            noteEditor.color = 'default';
+            noteEditor.pinned = false;
+            document.getElementById('noteEditorTitle').textContent = 'New Note';
+            document.getElementById('noteDeleteBtn').style.display = 'none';
+        }
+        renderEditorAttachments();
+        renderColorDots();
+        updatePinBtn();
+        overlay.classList.add('open');
+        setTimeout(() => document.getElementById('editorNoteTitle').focus(), 400);
+    }
+    function closeNoteEditor() {
+        if (noteEditor.isRecording) toggleNoteRecording();
+        document.getElementById('noteEditorOverlay').classList.remove('open');
+    }
+    function saveNote() {
+        hapticFeedback();
+        const title = document.getElementById('editorNoteTitle').value.trim();
+        const content = document.getElementById('editorNoteBody').value;
+        if (!title && !content && !noteEditor.attachments.length) return showToast('Note is empty', 'warning', 'danger');
+        if (noteEditor.isRecording) toggleNoteRecording();
+        const noteData = { title, content, date: TODAY, color: noteEditor.color, pinned: noteEditor.pinned, attachments: noteEditor.attachments };
+        if (noteEditor.editingId) {
+            const n = app.data.notes.find(n => n.id === noteEditor.editingId);
+            Object.assign(n, noteData);
+            showToast('Note updated', 'edit', 'info');
+        } else {
+            noteData.id = Date.now();
+            app.data.notes.push(noteData);
+            showToast('Note saved', 'description', 'success');
+        }
+        closeNoteEditor(); app.save();
+    }
+    function deleteEditingNote() {
+        if (!confirm('Delete this note?')) return;
+        hapticFeedback();
+        app.data.notes = app.data.notes.filter(n => n.id !== noteEditor.editingId);
+        showToast('Note deleted', 'delete', 'danger');
+        closeNoteEditor(); app.save();
+    }
+    function toggleEditorPin() { noteEditor.pinned = !noteEditor.pinned; updatePinBtn(); hapticFeedback(); }
+    function updatePinBtn() { document.getElementById('notePinBtn').style.color = noteEditor.pinned ? 'var(--primary-accent)' : 'var(--text-muted)'; }
 
-            // --- 2. NOTES ---
-            addNote() {
-                const title = document.getElementById('noteTitle').value, content = document.getElementById('noteBody').value;
-                if (!title && !content) return;
-                hapticFeedback();
-                this.data.notes.push({ id: Date.now(), title, content, date: TODAY });
-                document.getElementById('noteTitle').value = ''; document.getElementById('noteBody').value = '';
-                showToast('Note saved', 'description', 'success');
-                this.save();
-            },
-            deleteNote(id) { hapticFeedback(); this.data.notes = this.data.notes.filter(n => n.id !== id); showToast('Note deleted', 'delete', 'danger'); this.save(); },
-            renderNotes() {
-                document.getElementById('notesGrid').innerHTML = this.data.notes.map(n => `
-                    <div class="card" style="position: relative;">
-                        <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem; padding-right: 2rem;">${n.title}</h3>
-                        <p style="color: var(--text-muted); font-size: 0.95rem; white-space: pre-wrap;">${n.content}</p>
-                        <button class="icon-btn" style="position: absolute; top: 1rem; right: 1rem;" onclick="app.deleteNote(${n.id})"><i class="material-icons-round">close</i></button>
-                    </div>`).join('');
-            },
+    function renderColorDots() {
+        document.getElementById('colorDots').innerHTML = Object.keys(NOTE_COLORS).map(c =>
+            `<div class="color-dot ${noteEditor.color===c?'selected':''}" data-color="${c}" style="background:${COLOR_HEX[c]}" onclick="selectNoteColor('${c}')"></div>`
+        ).join('');
+    }
+    function selectNoteColor(c) { noteEditor.color = c; renderColorDots(); hapticFeedback(); }
 
-            // --- 3. GOALS ---
-            addGoal() { const text = document.getElementById('goalInput').value; if (!text) return; hapticFeedback(); this.data.goals.push({ id: Date.now(), text, subtasks: [] }); document.getElementById('goalInput').value = ''; showToast('Goal added', 'flag', 'success'); this.save(); },
-            deleteGoal(id) { hapticFeedback(); this.data.goals = this.data.goals.filter(g => g.id !== id); this.save(); },
-            addSubtask(gid) { const text = prompt("Add a step to achieve this goal:"); if(text) { hapticFeedback(); this.data.goals.find(g => g.id === gid).subtasks.push({ text, done: false }); this.save(); } },
-            toggleSubtask(gid, sIdx) { 
-                const g = this.data.goals.find(g => g.id === gid); g.subtasks[sIdx].done = !g.subtasks[sIdx].done; 
-                hapticFeedback(); if(g.subtasks[sIdx].done) { AUDIO.play(); showToast('Step complete!', 'star', 'success'); }
-                this.save(); 
-            },
-            renderGoals() {
-                document.getElementById('goalList').innerHTML = this.data.goals.map(g => {
-                    const subs = g.subtasks.map((s, i) => `
-                        <div class="list-item ${s.done ? 'completed' : ''}" style="margin: 0.5rem 0 0 0; padding: 0.75rem 1rem; background: rgba(255,255,255,0.02); box-shadow: none;">
-                            <div class="item-main" onclick="app.toggleSubtask(${g.id}, ${i})" style="cursor:pointer;">
-                                <div class="check-btn" style="width:24px; height:24px;"><i class="material-icons-round" style="font-size: 14px;">check</i></div>
-                                <span class="item-text" style="font-size: 0.95rem;">${s.text}</span>
-                            </div>
-                        </div>`).join('');
-                    return `
-                    <div class="card" style="margin-bottom: 1rem; padding: 1.25rem;">
-                        <div style="display:flex; justify-content: space-between; align-items: center; padding-bottom: 0.5rem;">
-                            <strong style="font-size: 1.15rem;">${g.text}</strong>
-                            <div>
-                                <button class="icon-btn" onclick="app.addSubtask(${g.id})"><i class="material-icons-round">add</i></button>
-                                <button class="icon-btn" onclick="app.deleteGoal(${g.id})"><i class="material-icons-round">close</i></button>
-                            </div>
-                        </div>
-                        <div>${subs}</div>
-                    </div>`;
-                }).join('');
-            },
+    function renderEditorAttachments() {
+        document.getElementById('editorAttachments').innerHTML = noteEditor.attachments.map((a, i) => {
+            if (a.type === 'image') return `<div class="editor-att"><img src="${a.data}"><button class="att-remove" onclick="removeAttachment(${i})"><i class="material-icons-round">close</i></button></div>`;
+            return `<div class="editor-att editor-att-audio"><i class="material-icons-round">audiotrack</i><span>Audio clip</span><button class="att-remove" style="position:static;background:rgba(255,255,255,0.1);margin-left:4px;" onclick="removeAttachment(${i})"><i class="material-icons-round">close</i></button></div>`;
+        }).join('');
+    }
+    function removeAttachment(i) { noteEditor.attachments.splice(i, 1); renderEditorAttachments(); hapticFeedback(); }
 
-            // --- 4. SCHEDULER ---
-            addEvent() {
-                const title = document.getElementById('eventTitle').value, date = document.getElementById('eventDate').value, time = document.getElementById('eventTime').value;
-                if (!title || !date) return showToast('Title and Date required', 'error', 'danger');
-                hapticFeedback();
-                this.data.events.push({ id: Date.now(), title, date, time });
-                this.data.events.sort((a, b) => new Date(`${a.date}T${a.time||'00:00'}`) - new Date(`${b.date}T${b.time||'00:00'}`));
-                
-                document.getElementById('eventTitle').value = '';
-                document.getElementById('eventDate').value = '';
-                document.getElementById('eventTime').value = '';
-                document.getElementById('eventDateLabel').innerText = 'Date';
-                document.getElementById('eventDateLabel').style.color = 'var(--text-muted)';
-                document.getElementById('eventTimeLabel').innerText = 'Time';
-                document.getElementById('eventTimeLabel').style.color = 'var(--text-muted)';
-
-                showToast('Event scheduled', 'event', 'success');
-                this.save();
-            },
-            deleteEvent(id) { hapticFeedback(); this.data.events = this.data.events.filter(e => e.id !== id); this.save(); },
-            renderEvents() {
-                document.getElementById('eventList').innerHTML = this.data.events.map(e => `
-                    <div class="list-item">
-                        <div class="item-main">
-                            <div style="background: rgba(59, 130, 246, 0.15); color: var(--primary-accent); padding: 10px; border-radius: 16px; text-align: center; min-width: 65px;">
-                                <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase;">${new Date(e.date).toLocaleString('default', {month: 'short'})}</div>
-                                <div style="font-size: 1.3rem; font-weight: 700;">${new Date(e.date).getDate()}</div>
-                            </div>
-                            <div><div class="item-text">${e.title}</div><div class="item-meta"><i class="material-icons-round" style="font-size: 14px;">schedule</i> ${e.time || 'All Day'}</div></div>
-                        </div>
-                        <button class="icon-btn" onclick="app.deleteEvent(${e.id})"><i class="material-icons-round">close</i></button>
-                    </div>`).join('');
-            },
-
-            // --- 5. BUDGET ---
-            updateSavingsGoal(val) { this.data.budget.savingsGoal = Number(val); this.save(); },
-            addTransaction() {
-                const amt = Number(document.getElementById('budgAmt').value), type = document.getElementById('budgType').value, desc = document.getElementById('budgDesc').value;
-                if (!amt || !desc) return;
-                hapticFeedback();
-                this.data.budget.transactions.push({ id: Date.now(), amount: amt, type, desc, date: TODAY });
-                document.getElementById('budgAmt').value = ''; document.getElementById('budgDesc').value = '';
-                showToast(type === 'income' ? 'Income added' : 'Expense recorded', 'account_balance_wallet', 'success');
-                this.save();
-            },
-            deleteTransaction(id) { hapticFeedback(); this.data.budget.transactions = this.data.budget.transactions.filter(t => t.id !== id); this.save(); },
-            renderBudget() {
-                document.getElementById('savingsGoalInput').value = this.data.budget.savingsGoal || '';
-                let inc = 0, exp = 0, html = '';
-                [...this.data.budget.transactions].reverse().forEach(t => {
-                    const isInc = t.type === 'income'; if(isInc) inc += t.amount; else exp += t.amount;
-                    html += `
-                    <div class="list-item" style="padding: 1rem 1.25rem;">
-                        <div class="item-main">
-                            <div style="background: ${isInc ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)'}; color: ${isInc ? 'var(--success)' : 'var(--danger)'}; padding: 10px; border-radius: 12px;">
-                                <i class="material-icons-round">${isInc ? 'arrow_upward' : 'arrow_downward'}</i>
-                            </div>
-                            <div><div class="item-text" style="font-size:1rem;">${t.desc}</div><div class="item-meta">${t.date}</div></div>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 0.5rem;">
-                            <strong style="color: ${isInc ? 'var(--success)' : 'var(--danger)'}; font-size: 1.1rem;">${isInc ? '+' : '-'}$${t.amount.toFixed(2)}</strong>
-                            <button class="icon-btn" onclick="app.deleteTransaction(${t.id})"><i class="material-icons-round">close</i></button>
-                        </div>
-                    </div>`;
-                });
-                const bal = inc - exp;
-                document.getElementById('budgBalance').innerText = `$${bal.toFixed(2)}`;
-                document.getElementById('budgIncome').innerText = `+$${inc.toFixed(2)}`;
-                document.getElementById('budgExpense').innerText = `-$${exp.toFixed(2)}`;
-                document.getElementById('transactionList').innerHTML = html;
-                document.getElementById('budgetProgress').style.width = `${Math.min(Math.max((bal / (this.data.budget.savingsGoal || 1)) * 100, 0), 100)}%`;
-            },
-
-            // --- 6. HABITS ---
-            addHabit() { 
-                const name = document.getElementById('habitInput').value; if (!name) return; 
-                hapticFeedback(); this.data.habits.push({ id: Date.now(), name, streak: 0, history: [] }); 
-                document.getElementById('habitInput').value = ''; showToast('Habit tracked', 'all_inclusive', 'success'); this.save(); 
-            },
-            deleteHabit(id) { hapticFeedback(); this.data.habits = this.data.habits.filter(h => h.id !== id); this.save(); },
-            checkHabit(id) {
-                const h = this.data.habits.find(h => h.id === id);
-                if (!h.history.includes(TODAY)) { 
-                    h.history.push(TODAY); h.streak++; hapticFeedback(); AUDIO.play(); 
-                    showToast('Habit done! Streak +1', 'local_fire_department', 'success'); this.save(); 
-                }
-            },
-            renderHabits() {
-                const y = new Date(); y.setDate(y.getDate() - 1); const yStr = y.toISOString().split('T')[0];
-                document.getElementById('habitList').innerHTML = this.data.habits.map(h => {
-                    if (!h.history.includes(TODAY) && !h.history.includes(yStr)) h.streak = 0;
-                    const doneToday = h.history.includes(TODAY);
-                    return `
-                    <div class="list-item" onclick="app.checkHabit(${h.id})" style="cursor:pointer;">
-                        <div class="item-main">
-                            <div class="check-btn" style="${doneToday ? 'background: var(--success); border-color: var(--success); color: white; transform: scale(1.1);' : ''}">
-                                <i class="material-icons-round" style="font-size:18px;">${doneToday ? 'check' : 'add'}</i>
-                            </div>
-                            <span class="item-text" style="${doneToday ? 'text-decoration: line-through; color: var(--text-muted);' : ''}">${h.name}</span>
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 0.5rem;">
-                            <div style="display:flex; align-items: center; color: #f59e0b; font-weight: 700; background: rgba(245, 158, 11, 0.15); padding: 0.4rem 0.8rem; border-radius: 12px; font-size: 0.9rem;">
-                                <i class="material-icons-round" style="font-size: 16px; margin-right: 4px;">local_fire_department</i> ${h.streak}
-                            </div>
-                            <button class="icon-btn" onclick="event.stopPropagation(); app.deleteHabit(${h.id})"><i class="material-icons-round">close</i></button>
-                        </div>
-                    </div>`;
-                }).join('');
-            }
+    function handleNoteImage(input) {
+        const file = input.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const MAX = 600; let w = img.width, h = img.height;
+                if (w > MAX) { h = Math.round(h * MAX / w); w = MAX; }
+                canvas.width = w; canvas.height = h;
+                canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                noteEditor.attachments.push({ type: 'image', data: canvas.toDataURL('image/jpeg', 0.65) });
+                renderEditorAttachments();
+                showToast('Image attached', 'image', 'success');
+            };
+            img.src = e.target.result;
         };
+        reader.readAsDataURL(file); input.value = '';
+    }
 
-        // --- Pomodoro Logic ---
-        let pomoInterval, pomoTime = 25 * 60, isRunning = false;
-        app.setPomoMode = function(mode) {
-            clearInterval(pomoInterval); isRunning = false; hapticFeedback();
-            document.getElementById('timerStartBtn').innerHTML = '<i class="material-icons-round">play_arrow</i> Start';
-            document.querySelectorAll('#pomodoro .btn-outline').forEach(b => { b.style.background = 'transparent'; b.style.color = 'var(--text)'; });
-            const activeBtn = document.getElementById(mode === 'focus' ? 'btnFocus' : mode === 'short' ? 'btnShort' : 'btnLong');
-            activeBtn.style.background = 'var(--text)'; activeBtn.style.color = 'var(--bg)';
-            pomoTime = mode === 'focus' ? 25*60 : mode === 'short' ? 5*60 : 15*60;
-            this.updateTimerDisplay();
-        };
-        app.updateTimerDisplay = function() {
-            document.getElementById('timerDisplay').innerText = `${Math.floor(pomoTime/60).toString().padStart(2,'0')}:${(pomoTime%60).toString().padStart(2,'0')}`;
-        };
-        app.toggleTimer = function() {
+    async function toggleNoteRecording() {
+        const btn = document.getElementById('noteRecordBtn');
+        if (noteEditor.isRecording) {
+            noteEditor.mediaRecorder.stop(); noteEditor.isRecording = false;
+            btn.classList.remove('recording');
+            btn.innerHTML = '<i class="material-icons-round" style="font-size:18px">mic</i> Record';
+        } else {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                noteEditor.mediaRecorder = new MediaRecorder(stream);
+                noteEditor.audioChunks = [];
+                noteEditor.mediaRecorder.ondataavailable = (e) => noteEditor.audioChunks.push(e.data);
+                noteEditor.mediaRecorder.onstop = () => {
+                    const blob = new Blob(noteEditor.audioChunks, { type: 'audio/webm' });
+                    const reader = new FileReader();
+                    reader.onload = () => { noteEditor.attachments.push({ type: 'audio', data: reader.result }); renderEditorAttachments(); showToast('Audio recorded', 'mic', 'success'); };
+                    reader.readAsDataURL(blob);
+                    stream.getTracks().forEach(t => t.stop());
+                };
+                noteEditor.mediaRecorder.start(); noteEditor.isRecording = true;
+                btn.classList.add('recording');
+                btn.innerHTML = '<i class="material-icons-round" style="font-size:18px;animation:pulse 1.5s infinite">stop</i> Stop';
+            } catch { showToast('Microphone access denied', 'mic_off', 'danger'); }
+        }
+    }
+
+    /* ══════════════════════════════════════════════
+       TODO FILTER & PRIORITY PICKER
+    ══════════════════════════════════════════════ */
+    function setTodoFilter(f) {
+        todoFilter = f; hapticFeedback();
+        document.querySelectorAll('#todo .filter-tab').forEach(t => t.classList.toggle('active', t.dataset.filter === f));
+        app.renderTodos();
+    }
+
+    let currentPriority = '';
+    function togglePriorityDropdown() {
+        hapticFeedback();
+        const dd = document.getElementById('priorityDropdown');
+        dd.classList.toggle('open');
+        // Close on outside click
+        if (dd.classList.contains('open')) {
+            setTimeout(() => {
+                const close = (e) => { if (!dd.contains(e.target) && e.target.id !== 'todoPriorityBtn') { dd.classList.remove('open'); document.removeEventListener('click', close); } };
+                document.addEventListener('click', close);
+            }, 10);
+        }
+    }
+    function selectPriority(val) {
+        hapticFeedback(); currentPriority = val;
+        const btn = document.getElementById('todoPriorityBtn');
+        const dot = document.getElementById('ppDot');
+        const label = document.getElementById('ppLabel');
+        const dd = document.getElementById('priorityDropdown');
+        // Update button appearance
+        btn.className = 'priority-picker-btn' + (val ? ' pp-' + val : '');
+        const labels = { '':'Priority', high:'Urgent', medium:'Important', low:'Normal' };
+        label.textContent = labels[val] || 'Priority';
+        if (!val) { dot.style.background = 'var(--text-muted)'; dot.style.opacity = '0.4'; }
+        else { dot.style.opacity = '1'; }
+        // Highlight selected option
+        dd.querySelectorAll('.priority-option').forEach(o => o.classList.toggle('selected', o.dataset.val === val));
+        dd.classList.remove('open');
+    }
+
+    /* ══════════════════════════════════════════════
+       NAVIGATION
+    ══════════════════════════════════════════════ */
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', () => {
             hapticFeedback();
-            const btn = document.getElementById('timerStartBtn');
-            if(isRunning) { clearInterval(pomoInterval); btn.innerHTML = '<i class="material-icons-round">play_arrow</i> Resume'; }
-            else {
-                pomoInterval = setInterval(() => {
-                    if(pomoTime > 0) { pomoTime--; this.updateTimerDisplay(); } 
-                    else { clearInterval(pomoInterval); AUDIO.play(); showToast("Timer finished!", "alarm", "success"); if(navigator.vibrate) navigator.vibrate([200, 100, 200]); }
-                }, 1000);
-                btn.innerHTML = '<i class="material-icons-round">pause</i> Pause';
-            }
-            isRunning = !isRunning;
-        };
-        app.resetTimer = function() { hapticFeedback(); app.setPomoMode('focus'); };
-        
-        app.renderAll(); app.setPomoMode('focus');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            item.classList.add('active');
+            document.getElementById(item.dataset.target).classList.add('active');
+            document.querySelector('main').scrollTo(0, 0);
+        });
+    });
 
-        // --- True Offline PWA Setup ---
-        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#18181b"/><path d="M150 150 L362 150 L150 362 L362 362" fill="none" stroke="#3b82f6" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-        const manifest = {
-            name: "Zenith OS", short_name: "Zenith", display: "standalone", background_color: "#09090b", theme_color: "#09090b",
-            icons: [{ src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon), sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
-        };
-        document.getElementById('manifest-link').href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+    /* ══════════════════════════════════════════════
+       APP
+    ══════════════════════════════════════════════ */
+    const app = {
+        data: JSON.parse(localStorage.getItem('zenithOS')) || {
+            todos: [], notes: [], goals: [], events: [],
+            budget: { transactions: [], savingsGoal: 1000 }, habits: []
+        },
+        save() { localStorage.setItem('zenithOS', JSON.stringify(this.data)); this.renderAll(); updateStorageInfo(); },
+        renderAll() { this.renderTodos(); this.renderNotes(); this.renderGoals(); this.renderEvents(); this.renderBudget(); this.renderHabits(); },
 
-        if ('serviceWorker' in navigator) {
-            const swCode = `
-                const CACHE = 'zenith-mobile-v3';
-                const urls = [location.href.split('#')[0], 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap', 'https://fonts.googleapis.com/icon?family=Material+Icons+Round'];
-                self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(urls))); });
-                self.addEventListener('fetch', e => {
-                    e.respondWith(caches.match(e.request).then(res => res || fetch(e.request).then(fRes => {
-                        return caches.open(CACHE).then(c => { if(e.request.method === 'GET') c.put(e.request, fRes.clone()); return fRes; });
-                    })).catch(() => new Response('Offline')));
-                });
-            `;
-            navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }))).catch(console.error);
+        /* ── TODOS ── */
+        addTodo() {
+            const text = document.getElementById('todoInput').value.trim(); if (!text) return;
+            hapticFeedback();
+            const date = getPickerValue('todo','date'), time = getPickerValue('todo','time');
+            const priority = currentPriority;
+            this.data.todos.push({ id: Date.now(), text, date, time, done: false, priority });
+            document.getElementById('todoInput').value = '';
+            selectPriority(''); // reset
+            picker.state['todo'] = {}; updatePickerBtn('todo','date',null); updatePickerBtn('todo','time',null);
+            showToast('Task added', 'check_circle', 'success'); this.save();
+        },
+        toggleTodo(id) { const t=this.data.todos.find(t=>t.id===id); t.done=!t.done; hapticFeedback(); if(t.done){AUDIO.play();showToast('Task completed!','celebration','success');} this.save(); },
+        deleteTodo(id) { hapticFeedback(); this.data.todos=this.data.todos.filter(t=>t.id!==id); showToast('Task deleted','delete','danger'); this.save(); },
+        editTodo(id) { hapticFeedback(); const t=this.data.todos.find(t=>t.id===id); const n=prompt("Edit Task:",t.text); if(n&&n.trim()){t.text=n.trim();showToast('Task updated','edit','info');this.save();} },
+        renderTodos() {
+            const list = document.getElementById('todoList');
+            let filtered = [...this.data.todos];
+            if (todoFilter==='active') filtered=filtered.filter(t=>!t.done);
+            else if (todoFilter==='done') filtered=filtered.filter(t=>t.done);
+            else if (todoFilter==='high') filtered=filtered.filter(t=>t.priority==='high');
+            else if (todoFilter==='medium') filtered=filtered.filter(t=>t.priority==='medium');
+            else if (todoFilter==='low') filtered=filtered.filter(t=>t.priority==='low');
+
+            const allTodos = this.data.todos;
+            let completed = allTodos.filter(t=>t.done).length;
+
+            // Update filter counts
+            const el = id => document.getElementById(id);
+            if(el('ftAll')) el('ftAll').textContent = allTodos.length || '';
+            if(el('ftActive')) el('ftActive').textContent = allTodos.filter(t=>!t.done).length || '';
+            if(el('ftDone')) el('ftDone').textContent = completed || '';
+
+            const PRIORITY_LABELS = { high:'Urgent', medium:'Important', low:'Normal' };
+            const PRIORITY_ICONS = { high:'priority_high', medium:'label_important', low:'remove' };
+            let html = '';
+            filtered.forEach(t => {
+                const pClass = t.priority ? ` p-${t.priority}` : '';
+                const pBadge = t.priority ? `<span class="priority-badge pb-${t.priority}"><i class="material-icons-round">${PRIORITY_ICONS[t.priority]}</i>${PRIORITY_LABELS[t.priority]}</span>` : '';
+                const datePart = t.date ? `<span style="display:inline-flex;align-items:center;gap:3px;"><i class="material-icons-round" style="font-size:13px">event</i>${formatDate(t.date)}</span>` : '';
+                const timePart = t.time ? `<span style="display:inline-flex;align-items:center;gap:3px;"><i class="material-icons-round" style="font-size:13px">schedule</i>${formatTime(t.time)}</span>` : '';
+                const hasMeta = t.date || t.time || t.priority;
+                const meta = hasMeta ? `<div class="item-meta">${pBadge}${datePart}${timePart}</div>` : '';
+                html += `<div class="list-item ${t.done?'completed':''}${pClass}">
+                    <div class="item-main" onclick="app.toggleTodo(${t.id})" style="cursor:pointer;">
+                        <div class="check-btn"><i class="material-icons-round" style="font-size:16px">check</i></div>
+                        <div style="min-width:0;"><div class="item-text">${t.text}</div>${meta}</div>
+                    </div>
+                    <div style="display:flex;gap:2px;flex-shrink:0;">
+                        <button class="icon-btn" onclick="event.stopPropagation();app.editTodo(${t.id})"><i class="material-icons-round">edit</i></button>
+                        <button class="icon-btn" onclick="event.stopPropagation();app.deleteTodo(${t.id})"><i class="material-icons-round">delete_outline</i></button>
+                    </div>
+                </div>`;
+            });
+            list.innerHTML = html || '<p style="text-align:center;color:var(--text-muted);padding:2rem;font-size:0.9rem;">No tasks yet. Add one above!</p>';
+            const total = allTodos.length;
+            document.getElementById('todoProgressText').innerText = `${completed} / ${total}`;
+            document.getElementById('todoProgress').style.width = total ? `${(completed/total)*100}%` : '0%';
+        },
+
+        /* ── NOTES ── */
+        deleteNote(id) { hapticFeedback(); this.data.notes=this.data.notes.filter(n=>n.id!==id); showToast('Note deleted','delete','danger'); this.save(); },
+        renderNotes() {
+            const sorted = [...this.data.notes].sort((a,b) => {
+                if(a.pinned&&!b.pinned)return-1; if(!a.pinned&&b.pinned)return 1; return b.id-a.id;
+            });
+            document.getElementById('notesGrid').innerHTML = sorted.length ? sorted.map(n => {
+                const colors = NOTE_COLORS[n.color||'default'];
+                const imgs = (n.attachments||[]).filter(a=>a.type==='image');
+                const auds = (n.attachments||[]).filter(a=>a.type==='audio');
+                let attHtml = '';
+                if(imgs.length) attHtml += `<div class="note-images">${imgs.map(i=>`<img src="${i.data}" class="note-thumb" loading="lazy">`).join('')}</div>`;
+                if(auds.length) attHtml += auds.map(a=>`<audio controls src="${a.data}" class="note-audio" preload="none" onclick="event.stopPropagation()"></audio>`).join('');
+                return `<div class="card note-card" onclick="openNoteEditor(${n.id})" style="background:${colors.bg};border-left-color:${colors.border};">
+                    ${n.pinned?'<div class="note-pin-badge"><i class="material-icons-round">push_pin</i>Pinned</div>':''}
+                    ${n.title?`<h3 style="margin-bottom:0.4rem;font-size:1rem;padding-right:1rem;">${n.title}</h3>`:''}
+                    ${n.content?`<p style="color:var(--text-muted);font-size:0.88rem;white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;">${n.content}</p>`:''}
+                    ${attHtml}
+                    <div style="margin-top:0.6rem;font-size:0.72rem;color:var(--text-muted);">${relativeDate(n.date)}</div>
+                </div>`;
+            }).join('') : '<p style="text-align:center;color:var(--text-muted);padding:2rem;">No notes yet. Create one above!</p>';
+        },
+
+        /* ── GOALS ── */
+        addGoal() { const t=document.getElementById('goalInput').value.trim(); if(!t)return; hapticFeedback(); this.data.goals.push({id:Date.now(),text:t,subtasks:[]}); document.getElementById('goalInput').value=''; showToast('Goal added','flag','success'); this.save(); },
+        deleteGoal(id) { if(!confirm('Delete this goal and all steps?'))return; hapticFeedback(); this.data.goals=this.data.goals.filter(g=>g.id!==id); showToast('Goal deleted','delete','danger'); this.save(); },
+        editGoal(id) { hapticFeedback(); const g=this.data.goals.find(g=>g.id===id); const n=prompt("Edit Goal:",g.text); if(n&&n.trim()){g.text=n.trim();showToast('Goal updated','edit','info');this.save();} },
+        addSubtaskInline(gid, text) { hapticFeedback(); this.data.goals.find(g=>g.id===gid).subtasks.push({text,done:false}); showToast('Step added','add_task','success'); this.save(); },
+        toggleSubtask(gid, i) { const g=this.data.goals.find(g=>g.id===gid); g.subtasks[i].done=!g.subtasks[i].done; hapticFeedback(); if(g.subtasks[i].done){AUDIO.play();showToast('Step complete!','star','success');} this.save(); },
+        editSubtask(gid, i) { hapticFeedback(); const g=this.data.goals.find(g=>g.id===gid); const n=prompt("Edit Step:",g.subtasks[i].text); if(n&&n.trim()){g.subtasks[i].text=n.trim();this.save();} },
+        deleteSubtask(gid, i) { hapticFeedback(); this.data.goals.find(g=>g.id===gid).subtasks.splice(i,1); showToast('Step removed','remove','info'); this.save(); },
+        renderGoals() {
+            document.getElementById('goalList').innerHTML = this.data.goals.map(g => {
+                const done=g.subtasks.filter(s=>s.done).length, total=g.subtasks.length, pct=total?Math.round((done/total)*100):0;
+                const subs = g.subtasks.map((s,i) => `
+                    <div class="list-item ${s.done?'completed':''}" style="margin:0.35rem 0 0;padding:0.6rem 0.8rem;background:rgba(255,255,255,0.02);box-shadow:none;">
+                        <div class="item-main" onclick="app.toggleSubtask(${g.id},${i})" style="cursor:pointer;">
+                            <div class="check-btn" style="width:24px;height:24px;"><i class="material-icons-round" style="font-size:13px">check</i></div>
+                            <span class="item-text" style="font-size:0.9rem;">${s.text}</span>
+                        </div>
+                        <div style="display:flex;gap:1px;flex-shrink:0;">
+                            <button class="icon-btn" style="padding:4px;" onclick="event.stopPropagation();app.editSubtask(${g.id},${i})"><i class="material-icons-round" style="font-size:18px">edit</i></button>
+                            <button class="icon-btn" style="padding:4px;" onclick="event.stopPropagation();app.deleteSubtask(${g.id},${i})"><i class="material-icons-round" style="font-size:18px">close</i></button>
+                        </div>
+                    </div>`).join('');
+                return `<div class="card goal-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <strong style="font-size:1.05rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${g.text}</strong>
+                        <div style="flex-shrink:0;display:flex;gap:1px;">
+                            <button class="icon-btn" onclick="app.editGoal(${g.id})"><i class="material-icons-round">edit</i></button>
+                            <button class="icon-btn" onclick="app.deleteGoal(${g.id})"><i class="material-icons-round">close</i></button>
+                        </div>
+                    </div>
+                    ${total?`<div style="display:flex;align-items:center;gap:8px;margin-top:0.5rem;">
+                        <div class="progress-container" style="flex:1;"><div class="progress-fill" style="width:${pct}%"></div></div>
+                        <span style="font-size:0.75rem;color:var(--text-muted);font-weight:600;white-space:nowrap;">${done}/${total}</span>
+                    </div>`:''}
+                    <div>${subs}</div>
+                    <div class="subtask-input-row">
+                        <input type="text" data-subtask-goal="${g.id}" placeholder="Add a step..." style="background:rgba(255,255,255,0.04);">
+                        <button class="btn" style="padding:0.55rem 0.85rem;" onclick="const inp=this.previousElementSibling;if(inp.value.trim()){app.addSubtaskInline(${g.id},inp.value.trim());inp.value='';}"><i class="material-icons-round" style="font-size:18px">add</i></button>
+                    </div>
+                </div>`;
+            }).join('') || '<p style="text-align:center;color:var(--text-muted);padding:2rem;">No goals yet. Set one above!</p>';
+        },
+
+        /* ── SCHEDULER ── */
+        addEvent() {
+            const title=document.getElementById('eventTitle').value.trim(), date=getPickerValue('event','date'), time=getPickerValue('event','time');
+            if(!title||!date)return showToast('Title and Date required','error','danger');
+            hapticFeedback(); this.data.events.push({id:Date.now(),title,date,time});
+            this.data.events.sort((a,b)=>new Date(`${a.date}T${a.time||'00:00'}`)-new Date(`${b.date}T${b.time||'00:00'}`));
+            document.getElementById('eventTitle').value=''; picker.state['event']={}; updatePickerBtn('event','date',null); updatePickerBtn('event','time',null);
+            showToast('Event scheduled','event','success'); this.save();
+        },
+        deleteEvent(id) { hapticFeedback(); this.data.events=this.data.events.filter(e=>e.id!==id); this.save(); },
+        renderEvents() {
+            document.getElementById('eventList').innerHTML = this.data.events.length ? this.data.events.map(e => `
+                <div class="list-item">
+                    <div class="item-main">
+                        <div style="background:rgba(59,130,246,0.15);color:var(--primary-accent);padding:10px;border-radius:14px;text-align:center;min-width:58px;flex-shrink:0;">
+                            <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;">${new Date(e.date+'T00:00:00').toLocaleString('default',{month:'short'})}</div>
+                            <div style="font-size:1.3rem;font-weight:700;">${new Date(e.date+'T00:00:00').getDate()}</div>
+                        </div>
+                        <div style="min-width:0;"><div class="item-text">${e.title}</div><div class="item-meta"><i class="material-icons-round" style="font-size:13px">schedule</i> ${e.time?formatTime(e.time):'All Day'}</div></div>
+                    </div>
+                    <button class="icon-btn" onclick="app.deleteEvent(${e.id})"><i class="material-icons-round">close</i></button>
+                </div>`).join('') : '<p style="text-align:center;color:var(--text-muted);padding:2rem;">No events yet.</p>';
+        },
+
+        /* ── BUDGET ── */
+        updateSavingsGoal(v) { this.data.budget.savingsGoal=Number(v); this.save(); },
+        addTransaction() {
+            const amt=Number(document.getElementById('budgAmt').value), type=document.getElementById('budgType').value, desc=document.getElementById('budgDesc').value.trim();
+            if(!amt||!desc)return; hapticFeedback();
+            this.data.budget.transactions.push({id:Date.now(),amount:amt,type,desc,date:TODAY});
+            document.getElementById('budgAmt').value=''; document.getElementById('budgDesc').value='';
+            showToast(type==='income'?'Income added':'Expense recorded','account_balance_wallet','success'); this.save();
+        },
+        deleteTransaction(id) { hapticFeedback(); this.data.budget.transactions=this.data.budget.transactions.filter(t=>t.id!==id); this.save(); },
+        renderBudget() {
+            document.getElementById('savingsGoalInput').value=this.data.budget.savingsGoal||'';
+            let inc=0,exp=0,html='';
+            [...this.data.budget.transactions].reverse().forEach(t=>{
+                const isI=t.type==='income'; if(isI)inc+=t.amount; else exp+=t.amount;
+                html+=`<div class="list-item" style="padding:0.9rem 1.1rem;">
+                    <div class="item-main">
+                        <div style="background:${isI?'rgba(16,185,129,0.15)':'rgba(239,68,68,0.15)'};color:${isI?'var(--success)':'var(--danger)'};padding:9px;border-radius:12px;flex-shrink:0;"><i class="material-icons-round">${isI?'arrow_upward':'arrow_downward'}</i></div>
+                        <div style="min-width:0;"><div class="item-text" style="font-size:0.95rem;">${t.desc}</div><div class="item-meta">${relativeDate(t.date)}</div></div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.4rem;flex-shrink:0;">
+                        <strong style="color:${isI?'var(--success)':'var(--danger)'};font-size:1rem;">${isI?'+':'-'}$${t.amount.toFixed(2)}</strong>
+                        <button class="icon-btn" onclick="app.deleteTransaction(${t.id})"><i class="material-icons-round">close</i></button>
+                    </div>
+                </div>`;
+            });
+            const bal=inc-exp;
+            document.getElementById('budgBalance').innerText=`$${bal.toFixed(2)}`;
+            document.getElementById('budgIncome').innerText=`+$${inc.toFixed(2)}`;
+            document.getElementById('budgExpense').innerText=`-$${exp.toFixed(2)}`;
+            document.getElementById('transactionList').innerHTML=html;
+            document.getElementById('budgetProgress').style.width=`${Math.min(Math.max((bal/(this.data.budget.savingsGoal||1))*100,0),100)}%`;
+        },
+
+        /* ── HABITS ── */
+        addHabit() { const n=document.getElementById('habitInput').value.trim(); if(!n)return; hapticFeedback(); this.data.habits.push({id:Date.now(),name:n,streak:0,history:[]}); document.getElementById('habitInput').value=''; showToast('Habit tracked','all_inclusive','success'); this.save(); },
+        deleteHabit(id) { hapticFeedback(); this.data.habits=this.data.habits.filter(h=>h.id!==id); this.save(); },
+        checkHabit(id) { const h=this.data.habits.find(h=>h.id===id); if(!h.history.includes(TODAY)){h.history.push(TODAY);h.streak++;hapticFeedback();AUDIO.play();showToast('Habit done! Streak +1','local_fire_department','success');this.save();} },
+        renderHabits() {
+            const today = new Date(), last7 = [];
+            for (let i=6;i>=0;i--) { const d=new Date(today); d.setDate(d.getDate()-i); last7.push(d.toISOString().split('T')[0]); }
+            const yStr = last7[5]; // yesterday
+            document.getElementById('habitList').innerHTML = this.data.habits.map(h => {
+                if(!h.history.includes(TODAY)&&!h.history.includes(yStr)) h.streak=0;
+                const doneToday = h.history.includes(TODAY);
+                const dots = last7.map(date => `<div class="habit-dot ${h.history.includes(date)?'filled':''} ${date===TODAY?'today-dot':''}"></div>`).join('');
+                return `<div class="list-item" onclick="app.checkHabit(${h.id})" style="cursor:pointer;">
+                    <div class="item-main">
+                        <div class="check-btn" style="${doneToday?'background:var(--success);border-color:var(--success);color:white;':''}">
+                            <i class="material-icons-round" style="font-size:16px">${doneToday?'check':'add'}</i>
+                        </div>
+                        <div style="min-width:0;flex:1;">
+                            <span class="item-text" style="${doneToday?'text-decoration:line-through;color:var(--text-muted);':''}">${h.name}</span>
+                            <div class="habit-dots">${dots}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:0.4rem;flex-shrink:0;">
+                        <div class="streak-badge"><i class="material-icons-round" style="font-size:14px;margin-right:2px;">local_fire_department</i> ${h.streak}</div>
+                        <button class="icon-btn" onclick="event.stopPropagation();app.deleteHabit(${h.id})"><i class="material-icons-round">close</i></button>
+                    </div>
+                </div>`;
+            }).join('') || '<p style="text-align:center;color:var(--text-muted);padding:2rem;">No habits yet.</p>';
         }
+    };
+
+    /* ── POMODORO ── */
+    let pomoInterval, pomoTime=25*60, isRunning=false;
+    app.setPomoMode = function(mode) {
+        clearInterval(pomoInterval); isRunning=false; hapticFeedback();
+        document.getElementById('timerStartBtn').innerHTML='<i class="material-icons-round">play_arrow</i> Start';
+        document.querySelectorAll('#pomodoro .btn-outline').forEach(b=>{b.style.background='transparent';b.style.color='var(--text)';});
+        const btn=document.getElementById(mode==='focus'?'btnFocus':mode==='short'?'btnShort':'btnLong');
+        btn.style.background='var(--text)'; btn.style.color='var(--bg)';
+        pomoTime=mode==='focus'?25*60:mode==='short'?5*60:15*60; this.updateTimerDisplay();
+    };
+    app.updateTimerDisplay = function() { document.getElementById('timerDisplay').innerText=`${Math.floor(pomoTime/60).toString().padStart(2,'0')}:${(pomoTime%60).toString().padStart(2,'0')}`; };
+    app.toggleTimer = function() {
+        hapticFeedback(); const btn=document.getElementById('timerStartBtn');
+        if(isRunning){clearInterval(pomoInterval);btn.innerHTML='<i class="material-icons-round">play_arrow</i> Resume';}
+        else{pomoInterval=setInterval(()=>{if(pomoTime>0){pomoTime--;this.updateTimerDisplay();}else{clearInterval(pomoInterval);AUDIO.play();showToast("Timer finished!","alarm","success");if(navigator.vibrate)navigator.vibrate([200,100,200]);}},1000);btn.innerHTML='<i class="material-icons-round">pause</i> Pause';}
+        isRunning=!isRunning;
+    };
+    app.resetTimer = function() { hapticFeedback(); app.setPomoMode('focus'); };
+
+    /* ── DATA MANAGEMENT ── */
+    function exportData() {
+        const blob = new Blob([JSON.stringify(app.data,null,2)],{type:'application/json'});
+        const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+        a.download=`zenith-backup-${TODAY}.json`; a.click(); URL.revokeObjectURL(a.href);
+        showToast('Data exported','download','success');
+    }
+    function importData() {
+        const input=document.createElement('input'); input.type='file'; input.accept='.json';
+        input.onchange=(e)=>{
+            const file=e.target.files[0]; if(!file)return;
+            const reader=new FileReader();
+            reader.onload=(ev)=>{
+                try {
+                    const data=JSON.parse(ev.target.result);
+                    if(!data.todos&&!data.notes) throw new Error();
+                    if(!confirm('This will replace all current data. Continue?')) return;
+                    app.data=data; app.save(); showToast('Data imported!','upload','success');
+                } catch { showToast('Invalid backup file','error_outline','danger'); }
+            };
+            reader.readAsText(file);
+        };
+        input.click();
+    }
+    function updateStorageInfo() {
+        try { const b=new Blob([localStorage.getItem('zenithOS')||'']).size; document.getElementById('storageInfo').textContent=`${(b/1024).toFixed(0)} KB used`; } catch {}
+    }
+
+    /* ── KEYBOARD SHORTCUTS ── */
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (document.getElementById('noteEditorOverlay').classList.contains('open')) closeNoteEditor();
+            else if (document.getElementById('pickerOverlay').classList.contains('open')) document.getElementById('pickerOverlay').classList.remove('open');
+        }
+        if (e.key !== 'Enter') return;
+        const el = e.target;
+        if (el.id==='todoInput') { e.preventDefault(); app.addTodo(); }
+        if (el.id==='goalInput') { e.preventDefault(); app.addGoal(); }
+        if (el.id==='eventTitle') { e.preventDefault(); app.addEvent(); }
+        if (el.id==='habitInput') { e.preventDefault(); app.addHabit(); }
+        if (el.id==='budgDesc') { e.preventDefault(); app.addTransaction(); }
+        if (el.dataset.subtaskGoal) { e.preventDefault(); const gid=Number(el.dataset.subtaskGoal); if(el.value.trim()){app.addSubtaskInline(gid,el.value.trim());el.value='';} }
+        if (el.closest('.note-editor') && e.ctrlKey) { e.preventDefault(); saveNote(); }
+    });
+
+    /* ── INIT ── */
+    app.renderAll(); app.setPomoMode('focus'); updateStorageInfo();
+
+    /* ── PWA ── */
+    const svgIcon=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#18181b"/><path d="M150 150 L362 150 L150 362 L362 362" fill="none" stroke="#3b82f6" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const manifest={name:"Zenith OS",short_name:"Zenith",display:"standalone",background_color:"#09090b",theme_color:"#09090b",icons:[{src:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgIcon),sizes:"512x512",type:"image/svg+xml",purpose:"any maskable"}]};
+    document.getElementById('manifest-link').href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'}));
+    if('serviceWorker' in navigator){const sw=`const C='zenith-v5';const u=[location.href.split('#')[0],'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap','https://fonts.googleapis.com/icon?family=Material+Icons+Round'];self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(u)));});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(f=>{return caches.open(C).then(c=>{if(e.request.method==='GET')c.put(e.request,f.clone());return f;});})).catch(()=>new Response('Offline')));});`;navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'}))).catch(console.error);}
     </script>
 </body>
 </html>
